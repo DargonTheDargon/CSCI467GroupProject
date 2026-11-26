@@ -1,0 +1,1522 @@
+[
+{
+  "model": "quote_system.customer",
+  "pk": 1,
+  "fields": {
+    "name": "IBM Corporation",
+    "city": "Armonk, NY",
+    "street": "The IBM Way",
+    "contact": "1-800-CALL-IBM"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 2,
+  "fields": {
+    "name": "Ege Consulting, Inc.",
+    "city": "Miami, FL",
+    "street": "14531 SW 76 Street",
+    "contact": "www.ege.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 3,
+  "fields": {
+    "name": "Alcatel - Lucent -new",
+    "city": "Holmdel, NJ",
+    "street": "100 Crawfords Corner Road",
+    "contact": "www.lucent.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 4,
+  "fields": {
+    "name": "Insight Technologies Group",
+    "city": "St. Louis, MO",
+    "street": "Hollenberg Drive West, Suite 203",
+    "contact": "info@insight-tech.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 5,
+  "fields": {
+    "name": "Rational Software Corporation",
+    "city": "Santa Clara, CA",
+    "street": "Better than ARGO way",
+    "contact": "www.rational.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 6,
+  "fields": {
+    "name": "Bell South",
+    "city": "Atlanta, GA",
+    "street": "Braves Parkway",
+    "contact": "1-305-970-BELL"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 7,
+  "fields": {
+    "name": "GE Corporation",
+    "city": "New York, NY",
+    "street": "100 Wall Street",
+    "contact": "John Myers @ 1-202-452-8864"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 8,
+  "fields": {
+    "name": "Comcast - NBC",
+    "city": "New York, NY",
+    "street": "Katy and Matt Plaza",
+    "contact": "www.nbc.COMCAST.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 9,
+  "fields": {
+    "name": "Ralston Purina",
+    "city": "Armadillo, TX",
+    "street": "12123 Dog Lane",
+    "contact": "Susan Powers @ 1-614-556-4266"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 10,
+  "fields": {
+    "name": "John Deere Corporation",
+    "city": "West Lafayette, IN",
+    "street": "One Greenway",
+    "contact": "www.johndeere.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 11,
+  "fields": {
+    "name": "Hilti GMBH & Co, KG",
+    "city": "Zurich, Switzerland",
+    "street": "Tobelstrasse 14",
+    "contact": "+39-89787-562636"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 12,
+  "fields": {
+    "name": "Kress und Soehne",
+    "city": "Hechingen, Germany",
+    "street": "Industriegebiet",
+    "contact": "+49-711-246012"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 13,
+  "fields": {
+    "name": "GemStone Corporation",
+    "city": "Beaverton, OR",
+    "street": "John von Neumann Drive",
+    "contact": "ally McBeal @ www.gemstone.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 14,
+  "fields": {
+    "name": "The Maibaum Coalition",
+    "city": "Crepe Sushette, Greece",
+    "street": "near Athens",
+    "contact": "mai.baum.gr"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 15,
+  "fields": {
+    "name": "Grabby Grubby Meast",
+    "city": "Burlington, IL",
+    "street": "123 Water Tower Circle",
+    "contact": "meat.grub.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 16,
+  "fields": {
+    "name": "Mast und Schotbruch",
+    "city": "Hamburg, Germany",
+    "street": "1776 Ronald McDonald Allee",
+    "contact": "www.ham.burg.de"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 17,
+  "fields": {
+    "name": "Golden Seventeen Corporation",
+    "city": "Chicago, IL",
+    "street": "North Bayshore Drive",
+    "contact": "17@18.net"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 18,
+  "fields": {
+    "name": "South by Southwest",
+    "city": "Austin, TX",
+    "street": "100 SquareMile Road",
+    "contact": "1-800-sxs-west"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 19,
+  "fields": {
+    "name": "Diamonds are Forever",
+    "city": "Kapstadt, South Africa",
+    "street": "allover there",
+    "contact": "dia@south.africa.net"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 20,
+  "fields": {
+    "name": "Diamond Corporation",
+    "city": "Hillsboro, OR",
+    "street": "Wacker Drive",
+    "contact": "ceo@dia.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 21,
+  "fields": {
+    "name": "Excelsior Mutants",
+    "city": "Vancouver, WA",
+    "street": "1 Columbia Circle",
+    "contact": "van@celsius.net"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 22,
+  "fields": {
+    "name": "Clever Building & Co.",
+    "city": "Seattle, WA",
+    "street": "Evergreen Parkview, stall #2",
+    "contact": "clever@huland.net"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 23,
+  "fields": {
+    "name": "Reams Paper and Sausage",
+    "city": "Elburn, IL",
+    "street": "IL Rt. 47",
+    "contact": "hackebeil@reams.tv"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 24,
+  "fields": {
+    "name": "Rivabeck Industrial Solutions",
+    "city": "Sycamore, IL",
+    "street": "5566 Moore Ct",
+    "contact": "1-815-riv-beck"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 25,
+  "fields": {
+    "name": "Asus Tech",
+    "city": "Taiwan, TW",
+    "street": "EllisWay Thoroughfare",
+    "contact": "asus.tw"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 26,
+  "fields": {
+    "name": "Hongkong Travel Ltd.",
+    "city": "Hongkong",
+    "street": "Sang Pang Wang",
+    "contact": "hong.kong"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 27,
+  "fields": {
+    "name": "Clowncar Development Subsidiaries",
+    "city": "DesMoines, IA",
+    "street": "1492 West Far Out Blvd",
+    "contact": "clown.car.tv"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 28,
+  "fields": {
+    "name": "Big and Lovely Partnership",
+    "city": "Salt Lake City, UT",
+    "street": "smack in the middle",
+    "contact": "www.big.love.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 30,
+  "fields": {
+    "name": "United we Parcel ",
+    "city": "Gremlin, FL",
+    "street": "1 Ocean Drive",
+    "contact": "united@ocean.com"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 33,
+  "fields": {
+    "name": "Return  Customer: 25-10-17 17:47",
+    "city": "Dekalb, IL",
+    "street": "PM 51",
+    "contact": "www.niu.edu"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 40,
+  "fields": {
+    "name": "Atelier graphique",
+    "city": "Nantes, France",
+    "street": "54, rue Royale",
+    "contact": "40.32.2555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 41,
+  "fields": {
+    "name": "Signal Gift Stores",
+    "city": "Las Vegas, NV",
+    "street": "8489 Strong St.",
+    "contact": "7025551838"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 42,
+  "fields": {
+    "name": "Australian Collectors, Co.",
+    "city": "Melbourne, Australia",
+    "street": "636 St Kilda Road",
+    "contact": "03 9520 4555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 43,
+  "fields": {
+    "name": "La Rochelle Gifts",
+    "city": "Nantes, France",
+    "street": "67, rue des Cinquante Otages",
+    "contact": "40.67.8555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 44,
+  "fields": {
+    "name": "Baane Mini Imports",
+    "city": "Stavern, Norway",
+    "street": "Erling Skakkes gate 78",
+    "contact": "07-98 9555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 45,
+  "fields": {
+    "name": "Mini Gifts Distributors Ltd.",
+    "city": "San Rafael, CA",
+    "street": "5677 Strong St.",
+    "contact": "4155551450"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 46,
+  "fields": {
+    "name": "Havel & Zbyszek Co",
+    "city": "Warszawa, Poland",
+    "street": "ul. Filtrowa 68",
+    "contact": "(26) 642-7555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 47,
+  "fields": {
+    "name": "Blauer See Auto, Co.",
+    "city": "Frankfurt, Germany",
+    "street": "Lyonerstr. 34",
+    "contact": "+49 69 66 90 2555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 48,
+  "fields": {
+    "name": "Mini Wheels Co.",
+    "city": "San Francisco, CA",
+    "street": "5557 North Pendale Street",
+    "contact": "6505555787"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 49,
+  "fields": {
+    "name": "Land of Toys Inc.",
+    "city": "NYC, NY",
+    "street": "897 Long Airport Avenue",
+    "contact": "2125557818"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 50,
+  "fields": {
+    "name": "Euro+ Shopping Channel",
+    "city": "Madrid, Spain",
+    "street": "C/ Moralzarzal, 86",
+    "contact": "(91) 555 94 44"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 51,
+  "fields": {
+    "name": "Volvo Model Replicas, Co",
+    "city": "Lule??, Sweden",
+    "street": "Berguvsv??gen  8",
+    "contact": "0921-12 3555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 52,
+  "fields": {
+    "name": "Danish Wholesale Imports",
+    "city": "Kobenhavn, Denmark",
+    "street": "Vinb??ltet 34",
+    "contact": "31 12 3555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 53,
+  "fields": {
+    "name": "Saveley & Henriot, Co.",
+    "city": "Lyon, France",
+    "street": "2, rue du Commerce",
+    "contact": "78.32.5555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 54,
+  "fields": {
+    "name": "Dragon Souveniers, Ltd.",
+    "city": "Singapore, Singapore",
+    "street": "Bronz Sok.",
+    "contact": "+65 221 7555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 55,
+  "fields": {
+    "name": "Muscle Machine Inc",
+    "city": "NYC, NY",
+    "street": "4092 Furth Circle",
+    "contact": "2125557413"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 56,
+  "fields": {
+    "name": "Diecast Classics Inc.",
+    "city": "Allentown, PA",
+    "street": "7586 Pompton St.",
+    "contact": "2155551555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 57,
+  "fields": {
+    "name": "Technics Stores Inc.",
+    "city": "Burlingame, CA",
+    "street": "9408 Furth Circle",
+    "contact": "6505556809"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 58,
+  "fields": {
+    "name": "Handji Gifts& Co",
+    "city": "Singapore, Singapore",
+    "street": "106 Linden Road Sandown",
+    "contact": "+65 224 1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 59,
+  "fields": {
+    "name": "Herkku Gifts",
+    "city": "Bergen, Norway  ",
+    "street": "Brehmen St. 121",
+    "contact": "+47 2267 3215"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 60,
+  "fields": {
+    "name": "American Souvenirs Inc",
+    "city": "New Haven, CT",
+    "street": "149 Spinnaker Dr.",
+    "contact": "2035557845"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 61,
+  "fields": {
+    "name": "Porto Imports Co.",
+    "city": "Lisboa, Portugal",
+    "street": "Estrada da sa??de n. 58",
+    "contact": "(1) 356-5555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 62,
+  "fields": {
+    "name": "Daedalus Designs Imports",
+    "city": "Lille, France",
+    "street": "184, chauss??e de Tournai",
+    "contact": "20.16.1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 63,
+  "fields": {
+    "name": "La Corne D'abondance, Co.",
+    "city": "Paris, France",
+    "street": "265, boulevard Charonne",
+    "contact": "(1) 42.34.2555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 64,
+  "fields": {
+    "name": "Cambridge Collectables Co.",
+    "city": "Cambridge, MA",
+    "street": "4658 Baden Av.",
+    "contact": "6175555555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 65,
+  "fields": {
+    "name": "Gift Depot Inc.",
+    "city": "Bridgewater, CT",
+    "street": "25593 South Bay Ln.",
+    "contact": "2035552570"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 66,
+  "fields": {
+    "name": "Osaka Souveniers Co.",
+    "city": "Kita-ku, Japan",
+    "street": "1-6-20 Dojima",
+    "contact": "+81 06 6342 5555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 67,
+  "fields": {
+    "name": "Vitachrome Inc.",
+    "city": "NYC, NY",
+    "street": "2678 Kingston Rd.",
+    "contact": "2125551500"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 68,
+  "fields": {
+    "name": "Toys of Finland, Co.",
+    "city": "Helsinki, Finland",
+    "street": "Keskuskatu 45",
+    "contact": "90-224 8555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 69,
+  "fields": {
+    "name": "AV Stores, Co.",
+    "city": "Manchester, UK",
+    "street": "Fauntleroy Circus",
+    "contact": "(171) 555-1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 70,
+  "fields": {
+    "name": "Clover Collections, Co.",
+    "city": "Dublin, Ireland",
+    "street": "25 Maiden Lane",
+    "contact": "+353 1862 1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 71,
+  "fields": {
+    "name": "Auto-Moto Classics Inc.",
+    "city": "Brickhaven, MA",
+    "street": "16780 Pompton St.",
+    "contact": "6175558428"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 72,
+  "fields": {
+    "name": "UK Collectables, Ltd.",
+    "city": "Liverpool, UK",
+    "street": "12, Berkeley Gardens Blvd",
+    "contact": "(171) 555-2282"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 73,
+  "fields": {
+    "name": "Canadian Gift Exchange Network",
+    "city": "Vancouver, Canada",
+    "street": "1900 Oak St.",
+    "contact": "(604) 555-3392"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 74,
+  "fields": {
+    "name": "Online Mini Collectables",
+    "city": "Brickhaven, MA",
+    "street": "7635 Spinnaker Dr.",
+    "contact": "6175557555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 75,
+  "fields": {
+    "name": "Toys4GrownUps.com",
+    "city": "Pasadena, CA",
+    "street": "78934 Hillside Dr.",
+    "contact": "6265557265"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 76,
+  "fields": {
+    "name": "Asian Shopping Network, Co",
+    "city": "Singapore, Singapore",
+    "street": "Suntec Tower Three",
+    "contact": "+612 9411 1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 77,
+  "fields": {
+    "name": "Mini Caravy",
+    "city": "Strasbourg, France",
+    "street": "24, place Kl??ber",
+    "contact": "88.60.1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 78,
+  "fields": {
+    "name": "King Kong Collectables, Co.",
+    "city": "Central Hong Kong, Hong Kong",
+    "street": "Bank of China Tower",
+    "contact": "+852 2251 1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 79,
+  "fields": {
+    "name": "Enaco Distributors",
+    "city": "Barcelona, Spain",
+    "street": "Rambla de Catalu??a, 23",
+    "contact": "(93) 203 4555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 80,
+  "fields": {
+    "name": "Boards & Toys Co.",
+    "city": "Glendale, CA",
+    "street": "4097 Douglas Av.",
+    "contact": "3105552373"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 81,
+  "fields": {
+    "name": "Nat??rlich Autos",
+    "city": "Cunewalde, Germany",
+    "street": "Taucherstra??e 10",
+    "contact": "0372-555188"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 82,
+  "fields": {
+    "name": "Heintze Collectables",
+    "city": "??rhus, Denmark",
+    "street": "Smagsloget 45",
+    "contact": "86 21 3555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 83,
+  "fields": {
+    "name": "Qu??bec Home Shopping Network",
+    "city": "Montr??al, Canada",
+    "street": "43 rue St. Laurent",
+    "contact": "(514) 555-8054"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 84,
+  "fields": {
+    "name": "ANG Resellers",
+    "city": "Madrid, Spain",
+    "street": "Gran V??a, 1",
+    "contact": "(91) 745 6555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 85,
+  "fields": {
+    "name": "Collectable Mini Designs Co.",
+    "city": "San Diego, CA",
+    "street": "361 Furth Circle",
+    "contact": "7605558146"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 86,
+  "fields": {
+    "name": "giftsbymail.co.uk",
+    "city": "Cowes, UK",
+    "street": "Garden House",
+    "contact": "(198) 555-8888"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 87,
+  "fields": {
+    "name": "Alpha Cognac",
+    "city": "Toulouse, France",
+    "street": "1 rue Alsace-Lorraine",
+    "contact": "61.77.6555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 88,
+  "fields": {
+    "name": "Messner Shopping Network",
+    "city": "Frankfurt, Germany",
+    "street": "Magazinweg 7",
+    "contact": "069-0555984"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 89,
+  "fields": {
+    "name": "Amica Models & Co.",
+    "city": "Torino, Italy",
+    "street": "Via Monte Bianco 34",
+    "contact": "011-4988555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 90,
+  "fields": {
+    "name": "Lyon Souveniers",
+    "city": "Paris, France",
+    "street": "27 rue du Colonel Pierre Avia",
+    "contact": "+33 1 46 62 7555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 91,
+  "fields": {
+    "name": "Auto Associ??s & Cie.",
+    "city": "Versailles, France",
+    "street": "67, avenue de l'Europe",
+    "contact": "30.59.8555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 92,
+  "fields": {
+    "name": "Toms Spezialit??ten, Ltd",
+    "city": "K??ln, Germany",
+    "street": "Mehrheimerstr. 369",
+    "contact": "0221-5554327"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 93,
+  "fields": {
+    "name": "Royal Canadian Collectables, Ltd.",
+    "city": "Tsawassen, Canada",
+    "street": "23 Tsawassen Blvd.",
+    "contact": "(604) 555-4555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 94,
+  "fields": {
+    "name": "Franken Gifts, Co",
+    "city": "M??nchen, Germany",
+    "street": "Berliner Platz 43",
+    "contact": "089-0877555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 95,
+  "fields": {
+    "name": "Anna's Decorations, Ltd",
+    "city": "North Sydney, Australia",
+    "street": "201 Miller Street",
+    "contact": "02 9936 8555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 96,
+  "fields": {
+    "name": "Rovelli Gifts",
+    "city": "Bergamo, Italy",
+    "street": "Via Ludovico il Moro 22",
+    "contact": "035-640555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 97,
+  "fields": {
+    "name": "Souveniers And Things Co.",
+    "city": "Chatswood, Australia",
+    "street": "Monitor Money Building",
+    "contact": "+61 2 9495 8555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 98,
+  "fields": {
+    "name": "Marta's Replicas Co.",
+    "city": "Cambridge, MA",
+    "street": "39323 Spinnaker Dr.",
+    "contact": "6175558555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 99,
+  "fields": {
+    "name": "BG&E Collectables",
+    "city": "Fribourg, Switzerland",
+    "street": "Rte des Arsenaux 41 ",
+    "contact": "+41 26 425 50 01"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 100,
+  "fields": {
+    "name": "Vida Sport, Ltd",
+    "city": "Gen??ve, Switzerland",
+    "street": "Grenzacherweg 237",
+    "contact": "0897-034555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 101,
+  "fields": {
+    "name": "Norway Gifts By Mail, Co.",
+    "city": "Oslo, Norway  ",
+    "street": "Drammensveien 126A",
+    "contact": "+47 2212 1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 102,
+  "fields": {
+    "name": "Schuyler Imports",
+    "city": "Amsterdam, Netherlands",
+    "street": "Kingsfordweg 151",
+    "contact": "+31 20 491 9555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 103,
+  "fields": {
+    "name": "Der Hund Imports",
+    "city": "Berlin, Germany",
+    "street": "Obere Str. 57",
+    "contact": "030-0074555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 104,
+  "fields": {
+    "name": "Oulu Toy Supplies, Inc.",
+    "city": "Oulu, Finland",
+    "street": "Torikatu 38",
+    "contact": "981-443655"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 105,
+  "fields": {
+    "name": "Petit Auto",
+    "city": "Bruxelles, Belgium",
+    "street": "Rue Joseph-Bens 532",
+    "contact": "(02) 5554 67"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 106,
+  "fields": {
+    "name": "Mini Classics",
+    "city": "White Plains, NY",
+    "street": "3758 North Pendale Street",
+    "contact": "9145554562"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 107,
+  "fields": {
+    "name": "Mini Creations Ltd.",
+    "city": "New Bedford, MA",
+    "street": "4575 Hillside Dr.",
+    "contact": "5085559555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 108,
+  "fields": {
+    "name": "Corporate Gift Ideas Co.",
+    "city": "San Francisco, CA",
+    "street": "7734 Strong St.",
+    "contact": "6505551386"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 109,
+  "fields": {
+    "name": "Down Under Souveniers, Inc",
+    "city": "Auckland  , New Zealand",
+    "street": "162-164 Grafton Road",
+    "contact": "+64 9 312 5555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 110,
+  "fields": {
+    "name": "Stylish Desk Decors, Co.",
+    "city": "London, UK",
+    "street": "35 King George",
+    "contact": "(171) 555-0297"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 111,
+  "fields": {
+    "name": "Tekni Collectables Inc.",
+    "city": "Newark, NJ",
+    "street": "7476 Moss Rd.",
+    "contact": "2015559350"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 112,
+  "fields": {
+    "name": "Australian Gift Network, Co",
+    "city": "South Brisbane, Australia",
+    "street": "31 Duncan St. West End",
+    "contact": "61-7-3844-6555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 113,
+  "fields": {
+    "name": "Suominen Souveniers",
+    "city": "Espoo, Finland",
+    "street": "Software Engineering Center",
+    "contact": "+358 9 8045 555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 114,
+  "fields": {
+    "name": "Cramer Spezialit??ten, Ltd",
+    "city": "Brandenburg, Germany",
+    "street": "Maubelstr. 90",
+    "contact": "0555-09555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 115,
+  "fields": {
+    "name": "Classic Gift Ideas, Inc",
+    "city": "Philadelphia, PA",
+    "street": "782 First Street",
+    "contact": "2155554695"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 116,
+  "fields": {
+    "name": "CAF Imports",
+    "city": "Madrid, Spain",
+    "street": "Merchants House",
+    "contact": "+34 913 728 555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 117,
+  "fields": {
+    "name": "Men 'R' US Retailers, Ltd.",
+    "city": "Los Angeles, CA",
+    "street": "6047 Douglas Av.",
+    "contact": "2155554369"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 118,
+  "fields": {
+    "name": "Asian Treasures, Inc.",
+    "city": "Cork, Ireland",
+    "street": "8 Johnstown Road",
+    "contact": "2967 555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 119,
+  "fields": {
+    "name": "Marseille Mini Autos",
+    "city": "Marseille, France",
+    "street": "12, rue des Bouchers",
+    "contact": "91.24.4555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 120,
+  "fields": {
+    "name": "Reims Collectables",
+    "city": "Reims, France",
+    "street": "59 rue de l'Abbaye",
+    "contact": "26.47.1555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 121,
+  "fields": {
+    "name": "SAR Distributors, Co",
+    "city": "Hatfield, South Africa",
+    "street": "1250 Pretorius Street",
+    "contact": "+27 21 550 3555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 122,
+  "fields": {
+    "name": "GiftsForHim.com",
+    "city": "Auckland, New Zealand",
+    "street": "199 Great North Road",
+    "contact": "64-9-3763555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 123,
+  "fields": {
+    "name": "Kommission Auto",
+    "city": "M??nster, Germany",
+    "street": "Luisenstr. 48",
+    "contact": "0251-555259"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 124,
+  "fields": {
+    "name": "Gifts4AllAges.com",
+    "city": "Boston, MA",
+    "street": "8616 Spinnaker Dr.",
+    "contact": "6175559555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 125,
+  "fields": {
+    "name": "Online Diecast Creations Co.",
+    "city": "Nashua, NH",
+    "street": "2304 Long Airport Avenue",
+    "contact": "6035558647"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 126,
+  "fields": {
+    "name": "Lisboa Souveniers, Inc",
+    "city": "Lisboa, Portugal",
+    "street": "Jardim das rosas n. 32",
+    "contact": "(1) 354-2555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 127,
+  "fields": {
+    "name": "Precious Collectables",
+    "city": "Bern, Switzerland",
+    "street": "Hauptstr. 29",
+    "contact": "0452-076555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 128,
+  "fields": {
+    "name": "Collectables For Less Inc.",
+    "city": "Brickhaven, MA",
+    "street": "7825 Douglas Av.",
+    "contact": "6175558555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 129,
+  "fields": {
+    "name": "Royale Belge",
+    "city": "Charleroi, Belgium",
+    "street": "Boulevard Tirou, 255",
+    "contact": "(071) 23 67 2555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 130,
+  "fields": {
+    "name": "Salzburg Collectables",
+    "city": "Salzburg, Austria",
+    "street": "Geislweg 14",
+    "contact": "6562-9555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 131,
+  "fields": {
+    "name": "Cruz & Sons Co.",
+    "city": "Makati City, Philippines",
+    "street": "15 McCallum Street",
+    "contact": "+63 2 555 3587"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 132,
+  "fields": {
+    "name": "L'ordine Souveniers",
+    "city": "Reggio Emilia, Italy",
+    "street": "Strada Provinciale 124",
+    "contact": "0522-556555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 133,
+  "fields": {
+    "name": "Tokyo Collectables, Ltd",
+    "city": "Minato-ku, Japan",
+    "street": "2-2-8 Roppongi",
+    "contact": "+81 3 3584 0555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 134,
+  "fields": {
+    "name": "Auto Canal+ Petit",
+    "city": "Paris, France",
+    "street": "25, rue Lauriston",
+    "contact": "(1) 47.55.6555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 135,
+  "fields": {
+    "name": "Stuttgart Collectable Exchange",
+    "city": "Stuttgart, Germany",
+    "street": "Adenauerallee 900",
+    "contact": "0711-555361"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 136,
+  "fields": {
+    "name": "Extreme Desk Decorations, Ltd",
+    "city": "Wellington, New Zealand",
+    "street": "101 Lambton Quay",
+    "contact": "04 499 9555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 137,
+  "fields": {
+    "name": "Bavarian Collectables Imports, Co.",
+    "city": "Munich, Germany",
+    "street": "Hansastr. 15",
+    "contact": " +49 89 61 08 9555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 138,
+  "fields": {
+    "name": "Classic Legends Inc.",
+    "city": "NYC, NY",
+    "street": "5905 Pompton St.",
+    "contact": "2125558493"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 139,
+  "fields": {
+    "name": "Feuer Online Stores, Inc",
+    "city": "Leipzig, Germany",
+    "street": "Heerstr. 22",
+    "contact": "0342-555176"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 140,
+  "fields": {
+    "name": "Gift Ideas Corp.",
+    "city": "Glendale, CT",
+    "street": "2440 Pompton St.",
+    "contact": "2035554407"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 141,
+  "fields": {
+    "name": "Scandinavian Gift Ideas",
+    "city": "Br??cke, Sweden",
+    "street": "??kergatan 24",
+    "contact": "0695-34 6555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 142,
+  "fields": {
+    "name": "The Sharp Gifts Warehouse",
+    "city": "San Jose, CA",
+    "street": "3086 Ingle Ln.",
+    "contact": "4085553659"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 143,
+  "fields": {
+    "name": "Mini Auto Werke",
+    "city": "Graz, Austria",
+    "street": "Kirchgasse 6",
+    "contact": "7675-3555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 144,
+  "fields": {
+    "name": "Super Scale Inc.",
+    "city": "New Haven, CT",
+    "street": "567 North Pendale Street",
+    "contact": "2035559545"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 145,
+  "fields": {
+    "name": "Microscale Inc.",
+    "city": "NYC, NY",
+    "street": "5290 North Pendale Street",
+    "contact": "2125551957"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 146,
+  "fields": {
+    "name": "Corrida Auto Replicas, Ltd",
+    "city": "Madrid, Spain",
+    "street": "C/ Araquil, 67",
+    "contact": "(91) 555 22 82"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 147,
+  "fields": {
+    "name": "Warburg Exchange",
+    "city": "Aachen, Germany",
+    "street": "Walserweg 21",
+    "contact": "0241-039123"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 148,
+  "fields": {
+    "name": "FunGiftIdeas.com",
+    "city": "New Bedford, MA",
+    "street": "1785 First Street",
+    "contact": "5085552555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 149,
+  "fields": {
+    "name": "Anton Designs, Ltd.",
+    "city": "Madrid, Spain",
+    "street": "c/ Gobelas, 19-1 Urb. La Florida",
+    "contact": "+34 913 728555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 150,
+  "fields": {
+    "name": "Australian Collectables, Ltd",
+    "city": "Glen Waverly, Australia",
+    "street": "7 Allen Street",
+    "contact": "61-9-3844-6555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 151,
+  "fields": {
+    "name": "Frau da Collezione",
+    "city": "Milan, Italy",
+    "street": "20093 Cologno Monzese",
+    "contact": "+39 022515555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 152,
+  "fields": {
+    "name": "West Coast Collectables Co.",
+    "city": "Burbank, CA",
+    "street": "3675 Furth Circle",
+    "contact": "3105553722"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 153,
+  "fields": {
+    "name": "Mit Vergn??gen & Co.",
+    "city": "Mannheim, Germany",
+    "street": "Forsterstr. 57",
+    "contact": "0621-08555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 154,
+  "fields": {
+    "name": "Kremlin Collectables, Co.",
+    "city": "Saint Petersburg, Russia",
+    "street": "2 Pobedy Square",
+    "contact": "+7 812 293 0521"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 155,
+  "fields": {
+    "name": "Raanan Stores, Inc",
+    "city": "Herzlia, Israel",
+    "street": "3 Hagalim Blv.",
+    "contact": "+ 972 9 959 8555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 156,
+  "fields": {
+    "name": "Iberia Gift Imports, Corp.",
+    "city": "Sevilla, Spain",
+    "street": "C/ Romero, 33",
+    "contact": "(95) 555 82 82"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 157,
+  "fields": {
+    "name": "Motor Mint Distributors Inc.",
+    "city": "Philadelphia, PA",
+    "street": "11328 Douglas Av.",
+    "contact": "2155559857"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 158,
+  "fields": {
+    "name": "Signal Collectibles Ltd.",
+    "city": "Brisbane, CA",
+    "street": "2793 Furth Circle",
+    "contact": "4155554312"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 159,
+  "fields": {
+    "name": "Double Decker Gift Stores, Ltd",
+    "city": "London, UK",
+    "street": "120 Hanover Sq.",
+    "contact": "(171) 555-7555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 160,
+  "fields": {
+    "name": "Diecast Collectables",
+    "city": "Boston, MA",
+    "street": "6251 Ingle Ln.",
+    "contact": "6175552555"
+  }
+},
+{
+  "model": "quote_system.customer",
+  "pk": 161,
+  "fields": {
+    "name": "Kelly's Gift Shop",
+    "city": "Auckland  , New Zealand",
+    "street": "Arenales 1938 3'A'",
+    "contact": "+64 9 5555500"
+  }
+}
+]
