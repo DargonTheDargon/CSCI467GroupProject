@@ -23,12 +23,12 @@ class DiscountForm(forms.ModelForm):
             'discount_type':forms.RadioSelect()
         }
 
-class AddAssociateForm(UserCreationForm):
+class AddAssociateForm(UserCreationForm): # Add Associate Form
     class Meta(UserCreationForm.Meta):
-        model = User
-        fields = ['first_name', 'last_name', 'email', 'username']
+        model = User # Use the custom User model
+        fields = ['first_name', 'last_name', 'email', 'username'] # Fields for the form
 
-class EditAssociateForm(forms.ModelForm):
+class EditAssociateForm(forms.ModelForm): # Edit Associate Form
     class Meta:
-        model = User
-        fields = ['first_name', 'last_name', 'email', 'username']
+        model = User # Use the custom User model
+        fields = ['first_name', 'last_name', 'email', 'username'] # Fields for the form

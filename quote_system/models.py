@@ -18,12 +18,12 @@ class User(AbstractUser):
     )
 
 
-class SalesAssociate(models.Model):
+class SalesAssociate(models.Model): # Sales Associate Class
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True)
-    accumulated_commission = models.DecimalField(
+    accumulated_commission = models.DecimalField( # Accumulated Commission as a decimal with 2 places and 10 max digits
         max_digits=10, decimal_places=2, default=0
     )
-    commission_rate = models.DecimalField(max_digits=5, decimal_places=4, default=0)
+    commission_rate = models.DecimalField(max_digits=5, decimal_places=4, default=0) # Commission Rate with 4 decimal places and 5 max digits
 
     def __str__(self):
         return str(self.user)

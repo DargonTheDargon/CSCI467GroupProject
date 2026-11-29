@@ -9,51 +9,51 @@
 
 <link rel="stylesheet" href="{% static 'css/add_associate.css' %}">
 
-<div class="edit-associate-container">
+<div class="edit-associate-container"> <!-- Use the same container class as add_associate.html for consistent styling -->
     <h1>Edit Sales Associate</h1>
 
     <form method="post" class="add-associate-form">
         {% csrf_token %}
         {{ form.non_field_errors }}
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- First Name Field -->
             {{ form.first_name.label_tag }}
             {{ form.first_name }}
             {{ form.first_name.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Last Name Field -->
             {{ form.last_name.label_tag }}
             {{ form.last_name }}
             {{ form.last_name.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Username Field -->
             {{ form.username.label_tag }}
             {{ form.username }}
             {{ form.username.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Password1 Field -->
             {{ form.password1.label_tag }}
             {{ form.password1 }}
             {{ form.password1.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Password2 Field -->
             {{ form.password2.label_tag }}
             {{ form.password2 }}
             {{ form.password2.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Email Field -->
             {{ form.email.label_tag }}
             {{ form.email }}
             {{ form.email.errors }}
         </div>
 
-        <button type="submit" class="add-associate-button">Save Changes</button>
-        <a href="{% url 'associates' %}" class="add-associate-cancel">Cancel</a>
+        <button type="submit" class="add-associate-button">Save Changes</button> <!-- Change button text to "Save Changes" for editing -->
+        <a href="{% url 'associates' %}" class="add-associate-cancel">Cancel</a> <!-- Keep the cancel button to return to the associates list -->
     </form>
 </div>
 {% endblock %}
