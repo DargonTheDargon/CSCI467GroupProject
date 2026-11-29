@@ -57,7 +57,6 @@ class PurchaseOrderForm(forms.ModelForm):
                 self.add_error('discount_amount', 'A percentage discount cannot be more than 100%.')
         return cleaned_data
 
-class AddAssociateForm(UserCreationForm):
 class AddAssociateForm(UserCreationForm): # Add Associate Form
     class Meta(UserCreationForm.Meta):
         model = User # Use the custom User model
