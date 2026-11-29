@@ -7,8 +7,11 @@ from django.db.models import DecimalField, F, Sum
 from django.utils import timezone
 
 
+#User class is the default Django user Class. We use this to take advantage of Django's
+#built-in user authentication system and backend functions.
+#Takes care of username, password, first name, last name, admin status
 class User(AbstractUser):
-    class Role(models.TextChoices):
+    class Role(models.TextChoices): #appended a role column to the user class
         SALES_ASSOCIATE = "sales_associate", "Sales Associate"
         HQ_EMPLOYEE = "hq_employee", "HQ Employee"
         ADMIN = "admin", "Admin"
@@ -17,7 +20,7 @@ class User(AbstractUser):
         max_length=32, choices=Role.choices, default=Role.SALES_ASSOCIATE
     )
 
-
+# Inherets info from user object
 class SalesAssociate(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True)
     accumulated_commission = models.DecimalField(
@@ -26,13 +29,14 @@ class SalesAssociate(models.Model):
     commission_rate = models.DecimalField(max_digits=5, decimal_places=4, default=0)
 
     def __str__(self):
-        return str(self.user)
+        return str(self.user) #When you call an sqlite3 command on an object, this is what it shows as
 
 
 class Customer(models.Model):
     name = models.CharField(max_length=200)
-    email = models.EmailField()
-    address = models.CharField(max_length=200)
+    city = models.CharField(max_length=200)
+    street = models.CharField(max_length=200)
+    contact = models.CharField(max_length=200)
 
     def __str__(self):
         return self.name
@@ -58,22 +62,25 @@ class Quote(models.Model):
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     final_price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
-    def calculate_discount(self,base_amount: Decimal) -> Decimal:
+    # Helper function that can be called
+    def calculate_discount(self,base_amount: Decimal) -> Decimal: 
         if self.discount_type == self.DiscountType.PERCENT:
             return (base_amount * (self.discount_amount/Decimal(100))).quantize(Decimal('0.01'))
         return min(self.discount_amount,base_amount)
 
+    # Pre-discount total price
     def subtotal_price(self):
-        result =  self.line_items.aggregate(
+        result =  self.line_items.aggregate( #Used Claude to generate the aggregate function because I didn't know how to use the F library (Vince)
             total_price = Sum(F('quantity')*F('price'),output_field=DecimalField(max_digits=10,decimal_places=2))
         )
         subtotal_cost = result['total_price'] or 0
         if (subtotal_cost != 0):
-            subtotal_cost = subtotal_cost.quantize(Decimal('0.01'))
+            subtotal_cost = subtotal_cost.quantize(Decimal('0.01')) #quantizing forces the resulting decimal to be within 2 decimal places
             return subtotal_cost
         subtotal_cost = Decimal('0.00')
         return subtotal_cost
 
+    # Total price after applying discount
     def total_price(self):
         subtotal = self.subtotal_price()
         if subtotal != 0:
@@ -86,7 +93,7 @@ class Quote(models.Model):
     def __str__(self):
         return f"Quote #{self.pk} for {self.customer}"
 
-
+#Inherets information from associated quote object
 class PurchaseOrder(models.Model):
     quote = models.OneToOneField(Quote, on_delete=models.CASCADE, primary_key=True)
     discount_type = models.CharField(
@@ -116,7 +123,7 @@ class LineItem(models.Model):
         default=1
     )
 
-    @property
+    @property #line_item.total_price()
     def total_price(self):
         return self.price * self.quantity
     

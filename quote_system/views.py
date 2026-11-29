@@ -4,19 +4,25 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db import transaction
 from django.db.models import CharField, Count, F, Q, Value
-from django.db.models.functions import Concat
+from django.db.models.functions import Concat, Lower
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
-from django.db.models.functions import Lower
 from django.views.generic import DetailView, ListView
-from django.db import transaction
 
-from .forms import DiscountForm, EditAssociateForm, LineItemForm, NoteForm, AddAssociateForm, PurchaseOrderForm
+from .forms import (
+    AddAssociateForm,
+    DiscountForm,
+    EditAssociateForm,
+    LineItemForm,
+    NoteForm,
+    PurchaseOrderForm,
+)
 from .models import Customer, PurchaseOrder, Quote, SalesAssociate, User
 
 
@@ -283,7 +289,7 @@ def create_purchase_order(request, pk):
             messages.success(
                 request,
                 f"The order was placed on {date_format(timezone.localdate(processing_date), 'F j, Y')} "
-                f"and an email was sent to {quote.customer.email}.",
+                f"and an email was sent to {quote.customer.contact}.",
             )
             return redirect('create_purchase_order', pk=quote.pk)
         context['form'] = form
@@ -359,6 +365,7 @@ def delete_associate(request, pk): # view to delete an existing sales associate.
         return redirect('associates')
     return render(request, 'delete_associate.html', {'associate': associate})
 
+# Class-based view for interface 1.
 class QuoteListView(ListView):
     template_name = 'quote_list.html'
         
