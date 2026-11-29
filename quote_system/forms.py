@@ -66,7 +66,6 @@ class EditAssociateForm(forms.ModelForm): # Edit Associate Form
     class Meta:
         model = User # Use the custom User model
         fields = ['first_name', 'last_name', 'email', 'username'] # Fields for the form
-<<<<<<< HEAD
 
 class EditCommissionForm(forms.ModelForm):
     class Meta:
@@ -81,5 +80,3 @@ class EditCommissionForm(forms.ModelForm):
         if rate > 100:
             raise forms.ValidationError('The Commission rate cannot be more than 100%')
         return rate
-=======
->>>>>>> e4dabf177f8e36c24cb1ff1f18ca0f23a79ca364
