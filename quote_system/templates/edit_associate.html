@@ -34,22 +34,16 @@
             {{ form.username.errors }}
         </div>
 
-        <div class="add-associate-field"> <!-- Password1 Field -->
-            {{ form.password1.label_tag }}
-            {{ form.password1 }}
-            {{ form.password1.errors }}
-        </div>
-
-        <div class="add-associate-field"> <!-- Password2 Field -->
-            {{ form.password2.label_tag }}
-            {{ form.password2 }}
-            {{ form.password2.errors }}
-        </div>
-
         <div class="add-associate-field"> <!-- Email Field -->
             {{ form.email.label_tag }}
             {{ form.email }}
             {{ form.email.errors }}
+        </div>
+
+        <div class="add-associate-field">
+            {{ commission_form.commission_rate.label_tag }}
+            {{ commission_form.commission_rate }}
+            {{ commission_form.commission_rate.errors }}
         </div>
 
         <button type="submit" class="add-associate-button">Save Changes</button> <!-- Change button text to "Save Changes" for editing -->

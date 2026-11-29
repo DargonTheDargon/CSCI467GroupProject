@@ -16,7 +16,7 @@ from django.db.models.functions import Lower
 from django.views.generic import DetailView, ListView
 from django.db import transaction
 
-from .forms import DiscountForm, EditAssociateForm, LineItemForm, NoteForm, AddAssociateForm, PurchaseOrderForm
+from .forms import DiscountForm, EditAssociateForm, EditCommissionForm, LineItemForm, NoteForm, AddAssociateForm, PurchaseOrderForm
 from .models import Customer, PurchaseOrder, Quote, SalesAssociate, User
 
 
@@ -341,12 +341,15 @@ def edit_associate(request, pk): # view to edit an existing sales associate. Onl
     associate = get_object_or_404(SalesAssociate, pk=pk)
     if request.method == 'POST':
         form = EditAssociateForm(request.POST, instance=associate.user)
-        if form.is_valid():
+        commission_form = EditCommissionForm(request.POST, instance=associate)
+        if form.is_valid() and commission_form.is_valid():
             form.save()
+            commission_form.save()
             return redirect('associates')
     else:
         form = EditAssociateForm(instance=associate.user)
-    return render(request, 'edit_associate.html', {'form': form, 'associate': associate})
+        commission_form = EditCommissionForm(instance=associate)
+    return render(request, 'edit_associate.html', {'form': form, 'associate': associate, 'commission_form': commission_form})
 
 @login_required
 @require_POST
