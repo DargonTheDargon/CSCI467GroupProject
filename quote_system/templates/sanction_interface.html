@@ -191,7 +191,7 @@
         </form>
     </div>
     {% endif %}
-    {# Cancel should work even when the note field is empty #}
+    {# Add a new secret note or cancel #}
     {% if show_add_secret_note %}
     <div class="sanction-modal-backdrop">
         <form method="post" class="sanction-modal-backdrop-close-form">
@@ -237,7 +237,8 @@
                 {{ sanction_discount_form.discount_amount }}
                 <div class="sanction-modal-actions">
                     <button type="submit" name="action" value="save_sanction_discount">Apply</button>
-                    <button type="submit" name="action" value="close_apply_discount">Cancel</button>
+                    {# Make sure that cancel submits even if the required amount is still empty #}
+                    <button type="submit" name="action" value="close_apply_discount" formnovalidate>Cancel</button>
                 </div>
             </section>
         </form>

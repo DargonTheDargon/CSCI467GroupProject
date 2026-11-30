@@ -1,10 +1,15 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_DOWN
 
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import DecimalField, F, Sum
 from django.utils import timezone
+
+# The quote and purchase-order discounts share this percentage limit
+MAX_DISCOUNT_PERCENT = Decimal("25")
+# Keep discount calculations precise to the nearest cent
+CENT = Decimal("0.01")
 
 
 #User class is the default Django user Class. We use this to take advantage of Django's
@@ -64,9 +69,9 @@ class Quote(models.Model):
 
     # Helper function that can be called
     def calculate_discount(self,base_amount: Decimal) -> Decimal: 
-        if self.discount_type == self.DiscountType.PERCENT:
-            return (base_amount * (self.discount_amount/Decimal(100))).quantize(Decimal('0.01'))
-        return min(self.discount_amount,base_amount)
+        return calculate_discount_amount(
+            self.discount_type, self.discount_amount, base_amount
+        )
 
     # Pre-discount total price
     def subtotal_price(self):
@@ -89,9 +94,59 @@ class Quote(models.Model):
             return total_price
         total_price = Decimal('0.00')
         return total_price
+
+    def recalculate_final_price(self):
+        self.final_price = self.total_price()
+        self.save(update_fields=['final_price'])
     
     def __str__(self):
         return f"Quote #{self.pk} for {self.customer}"
+
+
+def calculate_discount_amount(discount_type, discount_amount, base_amount):
+    # Calculate percentages from the given base and cap flat discounts at that base
+    discount_amount = Decimal(str(discount_amount))
+    base_amount = Decimal(str(base_amount))
+    if discount_type == Quote.DiscountType.PERCENT:
+        return (
+            base_amount * discount_amount / Decimal(100)
+        ).quantize(CENT)
+    return min(discount_amount, base_amount)
+
+
+def calculate_combined_discount(
+    subtotal,
+    quote_discount_type,
+    quote_discount_amount,
+    purchase_order_discount_type=None,
+    purchase_order_discount_amount=None,
+):
+    # Measure each discount against the price it applies to
+    quote_discount = calculate_discount_amount(
+        quote_discount_type, quote_discount_amount, subtotal
+    )
+    remaining_price = max(subtotal - quote_discount, Decimal("0.00"))
+    purchase_order_discount = Decimal("0.00")
+    if (
+        purchase_order_discount_type is not None
+        and purchase_order_discount_amount is not None
+    ):
+        # Apply the PO discount after the quote discount
+        purchase_order_discount = calculate_discount_amount(
+            purchase_order_discount_type,
+            purchase_order_discount_amount,
+            remaining_price,
+        )
+    return quote_discount + purchase_order_discount
+
+
+def maximum_discount_amount(subtotal):
+    subtotal = Decimal(str(subtotal))
+    # Round down so cent-level discounts cannot exceed the configured percentage
+    return (subtotal * MAX_DISCOUNT_PERCENT / Decimal(100)).quantize(
+        CENT, rounding=ROUND_DOWN
+    )
+
 
 #Inherets information from associated quote object
 class PurchaseOrder(models.Model):
