@@ -15,14 +15,7 @@ from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
-from .forms import (
-    AddAssociateForm,
-    DiscountForm,
-    EditAssociateForm,
-    LineItemForm,
-    NoteForm,
-    PurchaseOrderForm,
-)
+from .forms import DiscountForm, EditAssociateForm, EditCommissionForm, LineItemForm, NoteForm, AddAssociateForm, PurchaseOrderForm
 from .models import Customer, PurchaseOrder, Quote, SalesAssociate, User
 
 
@@ -323,19 +316,19 @@ def associates(request): # renders the associates page and allows sorting of the
     ordering = sort_options.get(sort, Lower('user__first_name'))  # Default ordering by first name
 
     sales_associates = SalesAssociate.objects.select_related('user').order_by(ordering, 'user__last_name')  # Secondary ordering by last name
-    return render(request, 'associates.html', {'sales_associates': sales_associates})
+    return render(request, 'associates.html', {'sales_associates': sales_associates}) # renders the associates page with the sorted sales associates queryset
 
 @login_required
 @user_passes_test(is_admin)
 def add_associate(request): # view to add a new sales associate. Only accessible by admin users.
     if request.method == 'POST': # If the request method is POST, it means the form has been submitted. We need to process the form data.
-        form = AddAssociateForm(request.POST)
+        form = AddAssociateForm(request.POST) # Create an instance of the AddAssociateForm with the submitted data.
         if form.is_valid():
-            with transaction.atomic():
+            with transaction.atomic(): # Use a transaction to ensure that both the User and SalesAssociate are created together. If one fails, both will be rolled back.
                 user = form.save(commit=False)
                 user.role = 'sales_associate'  # Set the role to 'sales_associate'
                 user.save()
-                SalesAssociate.objects.create(user=user, accumulated_commission=0)
+                SalesAssociate.objects.create(user=user, accumulated_commission=0) # Create a SalesAssociate instance for the new user
             return redirect('associates')
     else:
         form = AddAssociateForm() # If the request method is GET, create an empty form instance to be rendered in the template.
@@ -347,12 +340,15 @@ def edit_associate(request, pk): # view to edit an existing sales associate. Onl
     associate = get_object_or_404(SalesAssociate, pk=pk)
     if request.method == 'POST':
         form = EditAssociateForm(request.POST, instance=associate.user)
-        if form.is_valid():
+        commission_form = EditCommissionForm(request.POST, instance=associate)
+        if form.is_valid() and commission_form.is_valid():
             form.save()
+            commission_form.save()
             return redirect('associates')
     else:
         form = EditAssociateForm(instance=associate.user)
-    return render(request, 'edit_associate.html', {'form': form, 'associate': associate})
+        commission_form = EditCommissionForm(instance=associate)
+    return render(request, 'edit_associate.html', {'form': form, 'associate': associate, 'commission_form': commission_form})
 
 @login_required
 @require_POST

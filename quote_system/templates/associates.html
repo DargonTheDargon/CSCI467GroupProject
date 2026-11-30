@@ -35,7 +35,7 @@
         {% for associate in sales_associates %}
             <li>
                 <p class="associates-name">{{ associate.user.get_full_name }}</p>
-                <p class="associates-detail">{{ associate.user.username }} &middot; Commission: {{ associate.accumulated_commission }}</p>
+                <p class="associates-detail">{{ associate.user.username }} &middot; Commission: ${{ associate.accumulated_commission }} &middot; Rate: {{ associate.commission_rate|floatformat:-2 }}%</p>
                 <div class="associates-actions">
                     <a href="{% url 'edit_associate' associate.pk %}" class="associates-action-link">Edit</a>
                     <button type="button" class="associates-action-link" popovertarget="delete-{{ associate.pk }}">Delete</button>

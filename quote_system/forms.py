@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import LineItem, Note, PurchaseOrder, Quote, User
+from .models import LineItem, Note, PurchaseOrder, Quote, User, SalesAssociate
 
 
 class LineItemForm(forms.ModelForm):
@@ -57,12 +57,26 @@ class PurchaseOrderForm(forms.ModelForm):
                 self.add_error('discount_amount', 'A percentage discount cannot be more than 100%.')
         return cleaned_data
 
-class AddAssociateForm(UserCreationForm):
+class AddAssociateForm(UserCreationForm): # Add Associate Form
     class Meta(UserCreationForm.Meta):
-        model = User
-        fields = ['first_name', 'last_name', 'email', 'username']
+        model = User # Use the custom User model
+        fields = ['first_name', 'last_name', 'email', 'username'] # Fields for the form
 
-class EditAssociateForm(forms.ModelForm):
+class EditAssociateForm(forms.ModelForm): # Edit Associate Form
     class Meta:
-        model = User
-        fields = ['first_name', 'last_name', 'email', 'username']
+        model = User # Use the custom User model
+        fields = ['first_name', 'last_name', 'email', 'username'] # Fields for the form
+
+class EditCommissionForm(forms.ModelForm):
+    class Meta:
+        model = SalesAssociate
+        fields = ['commission_rate']
+        labels = {'commission_rate': 'Commission Rate (%)'}
+
+    def clean_commission_rate(self):
+        rate = self.cleaned_data['commission_rate']
+        if rate < 0:
+            raise forms.ValidationError('The Commission rate cannot be negative.')
+        if rate > 100:
+            raise forms.ValidationError('The Commission rate cannot be more than 100%')
+        return rate
