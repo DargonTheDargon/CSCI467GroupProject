@@ -9,6 +9,7 @@ from .models import (
     Quote,
     User,
     calculate_combined_discount,
+    calculate_discount_amount,
     maximum_discount_amount,
 )
 
@@ -62,9 +63,12 @@ class DiscountForm(forms.ModelForm):
                     )
                 else:
                     subtotal = self.instance.subtotal_price()
-                    # Check the proposed quote discount against the original subtotal
+                    # Check the updated quote discount and all later stages against the cap
                     combined_discount = calculate_combined_discount(
-                        subtotal, discount_type, discount_amount
+                        subtotal,
+                        self.instance.discount_stages(
+                            (discount_type, discount_amount)
+                        ),
                     )
                     if combined_discount > maximum_discount_amount(subtotal):
                         self.add_error(
@@ -73,6 +77,51 @@ class DiscountForm(forms.ModelForm):
                             f'{MAX_DISCOUNT_PERCENT}% of the original quote subtotal.',
                         )
         return cleaned_data
+
+
+class SanctionDiscountForm(forms.Form):
+    discount_type = forms.ChoiceField(
+        choices=Quote.DiscountType.choices,
+        widget=forms.RadioSelect(),
+    )
+    discount_amount = forms.DecimalField(max_digits=10, decimal_places=2)
+
+    def __init__(self, *args, quote, **kwargs):
+        self.quote = quote
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        discount_type = cleaned_data.get('discount_type')
+        discount_amount = cleaned_data.get('discount_amount')
+        if discount_amount is not None:
+            if discount_amount < 0:
+                self.add_error('discount_amount', 'The discount cannot be negative.')
+            elif (
+                discount_type == Quote.DiscountType.PERCENT
+                and discount_amount > MAX_DISCOUNT_PERCENT
+            ):
+                self.add_error(
+                    'discount_amount',
+                    f'A percentage discount cannot be more than {MAX_DISCOUNT_PERCENT}%.',
+                )
+            elif discount_type in dict(Quote.DiscountType.choices):
+                subtotal = self.quote.subtotal_price()
+                # Validate the new sanction amount in place of the previously saved one.
+                combined_discount = calculate_combined_discount(
+                    subtotal,
+                    self.quote.discount_stages(
+                        sanction_discount=(discount_type, discount_amount)
+                    ),
+                )
+                if combined_discount > maximum_discount_amount(subtotal):
+                    self.add_error(
+                        'discount_amount',
+                        f'Combined discounts cannot exceed '
+                        f'{MAX_DISCOUNT_PERCENT}% of the original quote subtotal.',
+                    )
+        return cleaned_data
+
 
 class PurchaseOrderForm(forms.ModelForm):
     def __init__(self, *args, quote, **kwargs):
@@ -105,14 +154,14 @@ class PurchaseOrderForm(forms.ModelForm):
                 )
             elif discount_type in dict(Quote.DiscountType.choices):
                 subtotal = self.quote.subtotal_price()
-                # Compare the quote and PO discounts in dollars, not by adding their rates
-                combined_discount = calculate_combined_discount(
-                    subtotal,
-                    self.quote.discount_type,
-                    self.quote.discount_amount,
-                    discount_type,
-                    discount_amount,
+                # Check the final discount against the original subtotal and earlier stages.
+                quote_discount = calculate_combined_discount(
+                    subtotal, self.quote.discount_stages()
                 )
+                purchase_order_discount = calculate_discount_amount(
+                    discount_type, discount_amount, subtotal
+                )
+                combined_discount = quote_discount + purchase_order_discount
                 if combined_discount > maximum_discount_amount(subtotal):
                     self.add_error(
                         'discount_amount',
