@@ -191,7 +191,7 @@
         </form>
     </div>
     {% endif %}
-    {# Cancel should work even when the note field is empty #}
+    {# Add a new secret note or cancel #}
     {% if show_add_secret_note %}
     <div class="sanction-modal-backdrop">
         <form method="post" class="sanction-modal-backdrop-close-form">
@@ -227,19 +227,51 @@
             <input type="hidden" name="discount_type" value="{{ selected_discount_type }}">
             <section class="sanction-modal" role="dialog" aria-modal="true" aria-labelledby="apply-discount-modal-title">
                 <h2 id="apply-discount-modal-title">Apply {% if selected_discount_type == "percent" %}Percent{% else %}Flat{% endif %} Discount</h2>
-                {# Keep validation errors visible in the dialog #}
-                {% for error in sanction_discount_form.discount_amount.errors %}
-                <p class="sanction-discount-error" role="alert">{{ error }}</p>
-                {% endfor %}
+                <p>Current Discount:
+                    {% if selected_quote.discount_type == "percent" %}
+                    {{ selected_quote.discount_amount|floatformat:-2 }}%
+                    {% else %}
+                    ${{ selected_quote.discount_amount|floatformat:2 }}
+                    {% endif %}
+                    +
+                    {% if selected_quote.sanction_discount_type == "percent" %}
+                    {{ selected_quote.sanction_discount_amount|floatformat:-2 }}%
+                    {% else %}
+                    ${{ selected_quote.sanction_discount_amount|floatformat:2 }}
+                    {% endif %}
+                </p>
                 <label for="{{ sanction_discount_form.discount_amount.id_for_label }}">
                     {% if selected_discount_type == "percent" %}Percent{% else %}Flat{% endif %} Discount
                 </label>
                 {{ sanction_discount_form.discount_amount }}
+                {% for error in sanction_discount_form.discount_amount.errors %}
+                <p class="sanction-discount-error" role="alert">{{ error }}</p>
+                {% endfor %}
                 <div class="sanction-modal-actions">
                     <button type="submit" name="action" value="save_sanction_discount">Apply</button>
-                    <button type="submit" name="action" value="close_apply_discount">Cancel</button>
+                    {# Make sure that cancel submits even if the required amount is still empty #}
+                    <button type="submit" name="action" value="close_apply_discount" formnovalidate>Cancel</button>
                 </div>
             </section>
+            {# Show errors as validation popups whenever JavaScript is available. #}
+            <script>
+                (function () {
+                    const form = document.querySelector('.sanction-discount-form');
+                    const amountInput = form && form.querySelector('[name="discount_amount"]');
+                    const errorElement = form && form.querySelector('.sanction-discount-error');
+                    if (!amountInput || !errorElement) return;
+
+                    const errorMessage = errorElement.textContent.trim();
+                    if (!errorMessage.startsWith('Combined discounts cannot exceed ')) return;
+
+                    amountInput.setCustomValidity(errorMessage);
+                    errorElement.hidden = true;
+                    amountInput.reportValidity();
+                    amountInput.addEventListener('input', function () {
+                        amountInput.setCustomValidity('');
+                    });
+                })();
+            </script>
         </form>
         {% else %}
         <form method="post" class="sanction-modal-form">
