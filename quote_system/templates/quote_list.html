@@ -13,7 +13,7 @@
     {% block topbar_buttons %}
         <div class="topbar-actions">
             <form class="topbar-actions" method="GET">
-                <input class="search-bar" type="text" name="search" placeholder="Lookup by sales associate, customer, status">
+                <input class="search-bar" type="text" name="search" placeholder="Lookup by sales associate, customer, status, date" value="{{ request.GET.search }}">
                 <button type="submit" id="search-toggle" aria-label="Open search">Search</button>
             </form>
         </div>
@@ -39,19 +39,24 @@
             </div>
             <ul class="quote_list">
                 {% for quote in quote_list %}
-                    <li role="quote-item">
-                        <a href = "{% url 'quote_view' quote.pk %}">
-                        Quote for {{quote.customer}} by {{quote.sales_associate.user.first_name}} 
-                        {{quote.sales_associate.user.last_name}}</a> </br>
-                        {% if quote.status == 'draft' %}
-                        <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="lightblue"/></svg> {{quote.status}} </p>
-                        {% elif quote.status == 'finalized' %}
-                        <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="green"/></svg> {{quote.status}} </p>
-                        {% elif quote.status == 'sanctioned' %}
-                        <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="red"/></svg> {{quote.status}} </p>
-                        {% elif quote.status == 'ordered' %}
-                        <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="yellow"/></svg> {{quote.status}} </p>
-                        {% endif %}
+                    <li class="quote-item">
+                        <div class="quote-item-top">
+                            <a href = "{% url 'quote_view' quote.pk %}">
+                            Quote for {{quote.customer}} by {{quote.sales_associate.user.first_name}} 
+                            {{quote.sales_associate.user.last_name}}</a>
+                        </div>
+                        <div class="quote-item-bottom">
+                            {% if quote.status == 'draft' %}
+                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="lightblue"/></svg> {{quote.status}} </span>
+                            {% elif quote.status == 'finalized' %}
+                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="green"/></svg> {{quote.status}} </span>
+                            {% elif quote.status == 'sanctioned' %}
+                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="red"/></svg> {{quote.status}} </span>
+                            {% elif quote.status == 'ordered' %}
+                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="yellow"/></svg> {{quote.status}} </span>
+                            {% endif %}
+                            <span class="quote-date"> Date created: {{quote.created_date|date}} </span>
+                        </div>
                     </li>
                 {% endfor %}
             </ul>

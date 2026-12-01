@@ -1,6 +1,7 @@
 import csv
 from decimal import Decimal
 
+from dateutil import parser
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth import logout as auth_logout
@@ -467,11 +468,26 @@ class QuoteListView(ListView):
                     output_field=CharField()
                 )
             )
-            queryset = queryset.filter(
+            try:
+                date_search = parser.parse(search)
+            except BaseException:
+                date_search = None
+
+            query_filter = (
                 Q(sales_associate_name__icontains=search)
                 | Q(customer__name__icontains=search)
                 | Q(status__icontains=search)
+                | Q(created_date__icontains=search)
             )
+
+            if date_search:
+               query_filter = query_filter | Q(created_date__date=date_search)
+            
+            queryset = queryset.filter(
+                query_filter
+            )
+
+
         if (self.request.user.role == User.Role.SALES_ASSOCIATE):
             queryset = queryset.filter(sales_associate__user=self.request.user)
         return queryset
