@@ -9,51 +9,51 @@
 
 <link rel="stylesheet" href="{% static 'css/add_associate.css' %}">
 
-<div class="add-associate-container">
-    <h1>Add New Sales Associate</h1>
+<div class="add-associate-container"> <!-- Container for the add associate form -->
+    <h1>Add New Sales Associate</h1> 
 
-    <form method="post" class="add-associate-form">
+    <form method="post" class="add-associate-form"> <!-- Form for adding a new sales associate -->
         {% csrf_token %}
         {{ form.non_field_errors }}
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Field for first name -->
             {{ form.first_name.label_tag }}
             {{ form.first_name }}
             {{ form.first_name.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Field for last name -->
             {{ form.last_name.label_tag }}
             {{ form.last_name }}
             {{ form.last_name.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Field for username -->
             {{ form.username.label_tag }}
             {{ form.username }}
             {{ form.username.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Field for password1 -->
             {{ form.password1.label_tag }}
             {{ form.password1 }}
             {{ form.password1.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Field for password2 -->
             {{ form.password2.label_tag }}
             {{ form.password2 }}
             {{ form.password2.errors }}
         </div>
 
-        <div class="add-associate-field">
+        <div class="add-associate-field"> <!-- Field for email -->
             {{ form.email.label_tag }}
             {{ form.email }}
             {{ form.email.errors }}
         </div>
 
-        <button type="submit" class="add-associate-button">Add Associate</button>
-        <a href="{% url 'associates' %}" class="add-associate-cancel">Cancel</a>
+        <button type="submit" class="add-associate-button">Add Associate</button> <!-- Submit button for the form -->
+        <a href="{% url 'associates' %}" class="add-associate-cancel">Cancel</a> <!-- Cancel button to return to the associates list -->
     </form>
 </div>
 {% endblock %}
