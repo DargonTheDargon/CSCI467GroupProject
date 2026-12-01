@@ -31,6 +31,8 @@
                     <li role="menuitem"><a href="{% querystring sort="-status" %}">Status Descending</a></li>
                     <li role="menuitem"><a href="{% querystring sort="id" %}">ID Ascending</a></li>
                     <li role="menuitem"><a href="{% querystring sort="-id" %}">ID Descending</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Ascending</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="-priority" %}">Priority Descending</a></li>
                 </ul>
             </div>
             <ul class="quote_list">
@@ -39,15 +41,18 @@
                         <a href = "{% url 'quote_view' quote.pk %}">
                         Quote for {{quote.customer}} by {{quote.sales_associate.user.first_name}} 
                         {{quote.sales_associate.user.last_name}}</a> </br>
-                        {% if quote.status == 'draft' %}
-                        <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="lightblue"/></svg> {{quote.status}} </p>
-                        {% elif quote.status == 'finalized' %}
-                        <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="green"/></svg> {{quote.status}} </p>
-                        {% elif quote.status == 'sanctioned' %}
-                        <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="red"/></svg> {{quote.status}} </p>
-                        {% elif quote.status == 'ordered' %}
-                        <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="yellow"/></svg> {{quote.status}} </p>
-                        {% endif %}
+                        <div class="quote-meta">
+                            {% if quote.status == 'draft' %}
+                             <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="lightblue"/></svg> {{quote.status}} </p>
+                             {% elif quote.status == 'finalized' %}
+                            <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="green"/></svg> {{quote.status}} </p>
+                             {% elif quote.status == 'sanctioned' %}
+                             <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="red"/></svg> {{quote.status}} </p>
+                             {% elif quote.status == 'ordered' %}
+                             <p> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="yellow"/></svg> {{quote.status}} </p>
+                             {% endif %}
+                             <span class="priority-badge priority-{{ quote.get_priority_display|lower }}">{{ quote.get_priority_display }}</span>
+                        </div>
                     </li>
                 {% endfor %}
             </ul>
@@ -68,6 +73,12 @@
                         <option value="">Choose sales associate</option>
                         {% for sales_associate in sales_associates %}
                         <option value="{{sales_associate.user.id}}">{{sales_associate.user.first_name}} {{sales_associate.user.last_name}}</option>
+                        {% endfor %}
+                    </select>
+                    <label for="priority-select">Priority</label>
+                    <select name="priority" id="priority-select">
+                        {% for value, display in priority_choices %}
+                        <option value="{{value}}" {% if value == 2 %} selected {% endif %}>{{display}}</option>
                         {% endfor %}
                     </select>
                     <button type="submit" name="add_quote"> Start Quote </button>

@@ -48,21 +48,29 @@ class Customer(models.Model):
 
 
 class Quote(models.Model):
-    class Status(models.TextChoices):
+    class Status(models.TextChoices): 
         DRAFT = "draft", "Draft"
         FINALIZED = "finalized", "Finalized"
         SANCTIONED = "sanctioned", "Sanctioned"
         ORDERED = "ordered", "Ordered"
+        
 
     class DiscountType(models.TextChoices):
         PERCENT = "percent", "Percent"
         FLAT = "flat", "Flat"
+
+    class Priority(models.IntegerChoices):
+        LOW = 1, "Low"
+        NORMAL = 2, "Normal"
+        HIGH = 3, "High"
+
 
     sales_associate = models.ForeignKey(
         SalesAssociate, on_delete=models.PROTECT, related_name="quotes"
     )  # sales_associate.quote_set -> sales_associate.quotes
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT)
     status = models.CharField(max_length=32, choices=Status, default=Status.DRAFT)
+    priority = models.IntegerField(choices=Priority.choices, default=Priority.NORMAL)
     discount_type = models.CharField(choices=DiscountType, default=DiscountType.FLAT)
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     # Keep sanction discounts separate so they can be replaced without losing quote discounts.

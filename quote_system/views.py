@@ -24,6 +24,7 @@ from .forms import (
     NoteForm,
     PurchaseOrderForm,
     SanctionDiscountForm,
+    PriorityForm,
 )
 from .models import (
     MAX_DISCOUNT_PERCENT,
@@ -101,6 +102,8 @@ def sanction_interface(request):
     sort_order = {
         'id': 'pk',
         '-id': '-pk',
+        'priority': 'priority',
+        '-priority': '-priority'
     }.get(request.GET.get('sort'), 'pk')
     # Handle selection separately so the page can scroll to that quote
     if request.method == 'POST' and request.POST.get('action') == 'toggle_quote':
@@ -255,7 +258,7 @@ def sanction_interface(request):
             | Q(customer__name__icontains=search)
             | Q(status__icontains=search)
         )
-    quotes = quotes.annotate(line_item_count=Count('line_items')).order_by(sort_order)
+    quotes = quotes.annotate(line_item_count=Count('line_items')).order_by(sort_order, 'pk')
     secret_notes = selected_quote.notes.order_by('-date_added') if selected_quote and show_secret_notes_view else []
     sanction_interface_url = build_sanction_interface_url()
     return render(request, 'sanction_interface.html', {'show_no_quote_error': show_no_quote_error, 'show_edit_confirmation': show_edit_confirmation, 'show_sanction_confirmation': show_sanction_confirmation, 'show_secret_notes': show_secret_notes, 'show_secret_notes_view': show_secret_notes_view, 'show_add_secret_note': show_add_secret_note, 'show_delete_secret_note_confirmation': show_delete_secret_note_confirmation, 'pending_note': pending_note, 'secret_note_form': secret_note_form, 'selected_quote': selected_quote, 'selected_quote_id': selected_quote_id, 'secret_notes': secret_notes, 'show_apply_discount': show_apply_discount, 'show_discount_amount_form': show_discount_amount_form, 'selected_discount_type': selected_discount_type, 'sanction_discount_form': sanction_discount_form, 'quotes': quotes, 'sanction_interface_url': sanction_interface_url})
@@ -266,12 +269,14 @@ def purchase_orders(request):
     sort_order = {
         'id': 'pk',
         '-id': '-pk',
+        'priority': 'priority',
+        '-priority': '-priority',
         'customer': Lower('customer__name'),
         '-customer': Lower('customer__name').desc(),
     }.get(request.GET.get('sort'), 'pk')
     quotes = Quote.objects.filter(status=Quote.Status.SANCTIONED).select_related(
         'customer'
-    ).annotate(line_item_count=Count('line_items')).order_by(sort_order)
+    ).annotate(line_item_count=Count('line_items')).order_by(sort_order, 'pk')
     return render(request, 'purchase_orders.html', {'quotes': quotes})
 
 # show details and create a purchase order for the selected quote
@@ -453,6 +458,10 @@ class QuoteListView(ListView):
                 queryset = queryset.order_by("id")
             elif sort == "-id":
                 queryset = queryset.order_by("-id")
+            elif sort == "priority":
+                queryset = queryset.order_by("priority", "id")
+            elif sort == "-priority":
+                queryset = queryset.order_by("-priority", "id")
 
         search = self.request.GET.get('search')
         if search:
@@ -477,19 +486,31 @@ class QuoteListView(ListView):
             context = super().get_context_data(**kwargs)
             context['customers'] = Customer.objects.all()
             context['sales_associates'] = SalesAssociate.objects.all()
+            context['priority_choices'] = Quote.Priority.choices
             return context
 
     def post(self, request, *args, **kwargs):
 
         if 'add_quote' in request.POST:
             sales_associate_data = request.POST.get('sales-associate')
-            print(sales_associate_data)
             customer_data = request.POST.get('customer')
-            quote = Quote(sales_associate_id = sales_associate_data, customer_id = customer_data)
+
+            try:
+                priority = int(request.POST.get('priority'))
+            except (TypeError, ValueError):
+                priority = Quote.Priority.NORMAL  # Default to NORMAL if the value is not valid
+            if priority not in Quote.Priority.values:
+                priority = Quote.Priority.NORMAL  # Default to NORMAL if the value is not valid
+
+            quote = Quote(
+                sales_associate_id=sales_associate_data,
+                customer_id=customer_data,
+                priority=priority                
+            )
             quote.save()
-            
-        return redirect('quote_view', pk=quote.pk)
-        
+            return redirect('quote_view', pk=quote.pk)
+
+        return redirect('quote_list')
 
 class QuoteView(DetailView):
     template_name = 'quote_view.html'
@@ -503,6 +524,7 @@ class QuoteView(DetailView):
         context.setdefault('line_item_form',LineItemForm())
         context.setdefault('note_form',NoteForm())
         context.setdefault('discount_form',DiscountForm())
+        context.setdefault('priority_form',PriorityForm(instance=self.object))
         context['discount_type'] = Quote.DiscountType.choices
         context['from_sanction_interface'] = self.request.GET.get('source') == 'sanction'
         return context
@@ -513,6 +535,7 @@ class QuoteView(DetailView):
         line_item_form = LineItemForm(request.POST)
         note_form = NoteForm(request.POST)
         discount_form = DiscountForm(request.POST, instance=quote)
+        priority_form = PriorityForm(request.POST, instance=quote)
         line_item_id = request.POST.get('delete_line_item')
         finalize = request.POST.get('finalize')
 
@@ -563,6 +586,12 @@ class QuoteView(DetailView):
                 quote.recalculate_final_price()
                 return redirect('quote_view', pk=quote.pk)
             return self.render_to_response(self.get_context_data(discount_form=discount_form))
+
+        elif 'add_priority' in request.POST:
+            if priority_form.is_valid():
+                priority_form.save()
+                return redirect('quote_view', pk=quote.pk)
+            return self.render_to_response(self.get_context_data(priority_form=priority_form))
 
         elif 'finalize' in request.POST:
             if (quote.status == 'draft'):
