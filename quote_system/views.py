@@ -15,8 +15,26 @@ from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
-from .forms import DiscountForm, EditAssociateForm, EditCommissionForm, LineItemForm, NoteForm, AddAssociateForm, PurchaseOrderForm
-from .models import Customer, PurchaseOrder, Quote, SalesAssociate, User
+from .forms import (
+    AddAssociateForm,
+    DiscountForm,
+    EditAssociateForm,
+    EditCommissionForm,
+    LineItemForm,
+    NoteForm,
+    PurchaseOrderForm,
+    SanctionDiscountForm,
+)
+from .models import (
+    MAX_DISCOUNT_PERCENT,
+    Customer,
+    PurchaseOrder,
+    Quote,
+    SalesAssociate,
+    User,
+    calculate_discount_amount,
+    maximum_discount_amount,
+)
 
 
 @require_POST
@@ -156,29 +174,56 @@ def sanction_interface(request):
         'choose_discount_type', 'save_sanction_discount'
     } and bool(selected_quote)
     selected_discount_type = None
-    sanction_discount_form = DiscountForm(instance=selected_quote) if selected_quote else DiscountForm()
+    sanction_discount_form = (
+        SanctionDiscountForm(quote=selected_quote) if selected_quote else None
+    )
     # Check the discount type before showing the amount field
     if show_discount_amount_form:
         selected_discount_type = request.POST.get('discount_type')
         valid_discount_types = dict(Quote.DiscountType.choices)
         if selected_discount_type not in valid_discount_types:
             return HttpResponseBadRequest('Invalid discount type.')
-        # Limit percentage entry in the browser as well as on the server
+        # Use the policy limit in the browser while form validation enforces it on submit
         if selected_discount_type == Quote.DiscountType.PERCENT:
-            sanction_discount_form.fields['discount_amount'].widget.attrs['max'] = '100'
+            sanction_discount_form.fields['discount_amount'].widget.attrs['max'] = str(
+                MAX_DISCOUNT_PERCENT
+            )
     # Save a valid discount and update the quote total
     if action == 'save_sanction_discount' and selected_quote:
-        sanction_discount_form = DiscountForm(request.POST, instance=selected_quote)
-        if selected_discount_type == Quote.DiscountType.PERCENT:
-            sanction_discount_form.fields['discount_amount'].widget.attrs['max'] = '100'
-        # Leave invalid submissions in the dialog so their errors can be shown
-        if sanction_discount_form.is_valid():
-            discounted_quote = sanction_discount_form.save(commit=False)
-            discounted_quote.final_price = discounted_quote.total_price()
-            discounted_quote.save(update_fields=[
-                'discount_type', 'discount_amount', 'final_price'
-            ])
-            return redirect(build_sanction_interface_url())
+        with transaction.atomic():
+            selected_quote = Quote.objects.select_for_update().get(
+                pk=selected_quote.pk
+            )
+            if (
+                selected_quote.status != Quote.Status.FINALIZED
+                or PurchaseOrder.objects.filter(quote=selected_quote).exists()
+            ):
+                return HttpResponseBadRequest(
+                    'Discounts can only be applied to finalized quotes without purchase orders.'
+                )
+            sanction_discount_form = SanctionDiscountForm(
+                request.POST, quote=selected_quote
+            )
+            if selected_discount_type == Quote.DiscountType.PERCENT:
+                sanction_discount_form.fields['discount_amount'].widget.attrs['max'] = str(
+                    MAX_DISCOUNT_PERCENT
+                )
+            # Leave invalid submissions in the dialog so their errors can be shown
+            if sanction_discount_form.is_valid():
+                # Replace the sanction discount while preserving the original quote discount.
+                selected_quote.sanction_discount_type = (
+                    sanction_discount_form.cleaned_data['discount_type']
+                )
+                selected_quote.sanction_discount_amount = (
+                    sanction_discount_form.cleaned_data['discount_amount']
+                )
+                selected_quote.final_price = selected_quote.total_price()
+                selected_quote.save(update_fields=[
+                    'sanction_discount_type',
+                    'sanction_discount_amount',
+                    'final_price',
+                ])
+                return redirect(build_sanction_interface_url())
     # Open the quote editor after the user confirms
     if request.method == 'POST' and request.POST.get('action') == 'confirm_edit' and selected_quote_id:
         quote_url = reverse('quote_view', kwargs={'pk': selected_quote_id})
@@ -238,18 +283,25 @@ def create_purchase_order(request, pk):
     purchase_order = PurchaseOrder.objects.filter(quote=quote).first()
     subtotal = quote.subtotal_price()
     quoted_price = quote.total_price()
+    quote_discount_total = subtotal - quoted_price
+    quote_discount_percent = Decimal('0.00')
+    if subtotal:
+        quote_discount_percent = (
+            quote_discount_total * Decimal('100') / subtotal
+        ).quantize(Decimal('0.01'))
     context = {
         'quote': quote,
         'purchase_order': purchase_order,
         'line_items': quote.line_items.all(),
         'subtotal': subtotal,
-        'quote_discount_total': subtotal - quoted_price,
+        'quote_discount_total': quote_discount_total,
+        'quote_discount_percent': quote_discount_percent,
         'quoted_price': quoted_price,
     }
     if purchase_order:
         context['final_discount_total'] = quoted_price - purchase_order.final_price
     elif quote.status == Quote.Status.SANCTIONED:
-        form = PurchaseOrderForm(request.POST or None)
+        form = PurchaseOrderForm(request.POST or None, quote=quote)
         if request.method == 'POST' and form.is_valid():
             with transaction.atomic():
                 # lock the quote so a double submit can't create two purchase orders
@@ -259,10 +311,40 @@ def create_purchase_order(request, pk):
                 if quote.status != Quote.Status.SANCTIONED or PurchaseOrder.objects.filter(quote=quote).exists():
                     return redirect('create_purchase_order', pk=quote.pk)
 
+                # Recheck the cap using the locked quote in case its pricing changed
+                subtotal = quote.subtotal_price()
+                quoted_price = quote.total_price()
+                quote_discount = subtotal - quoted_price
+                purchase_order_discount = calculate_discount_amount(
+                    form.cleaned_data['discount_type'],
+                    form.cleaned_data['discount_amount'],
+                    subtotal,
+                )
+                combined_discount = quote_discount + purchase_order_discount
+                if combined_discount > maximum_discount_amount(subtotal):
+                    form.add_error(
+                        'discount_amount',
+                        f'Combined discounts cannot exceed '
+                        f'{MAX_DISCOUNT_PERCENT}% of the original quote subtotal.',
+                    )
+                    context.update({
+                        'quote': quote,
+                        'subtotal': subtotal,
+                        'quote_discount_total': quote_discount,
+                        'quote_discount_percent': (
+                            quote_discount * Decimal('100') / subtotal
+                        ).quantize(Decimal('0.01')) if subtotal else Decimal('0.00'),
+                        'quoted_price': quoted_price,
+                        'form': form,
+                    })
+                    return render(request, 'create_purchase_order.html', context)
+
                 purchase_order = form.save(commit=False)
                 purchase_order.quote = quote
+                # Percent final discounts use the original subtotal; flat discounts remain dollar amounts.
                 purchase_order.final_price = max(
-                    quoted_price - final_discount(purchase_order, quoted_price), Decimal('0.00')
+                    quoted_price - purchase_order_discount,
+                    Decimal('0.00'),
                 )
                 # external processing system returns processing date and the associate's commission rate.
                 processing_date, commission_rate = process_purchase_order(purchase_order)
@@ -287,12 +369,6 @@ def create_purchase_order(request, pk):
             return redirect('create_purchase_order', pk=quote.pk)
         context['form'] = form
     return render(request, 'create_purchase_order.html', context)
-
-# calculate final discount
-def final_discount(purchase_order, base_amount): 
-    if purchase_order.discount_type == Quote.DiscountType.PERCENT:
-        return (base_amount * purchase_order.discount_amount / Decimal(100)).quantize(Decimal('0.01'))
-    return min(purchase_order.discount_amount, base_amount)
 
 # return processing date and commission rate for a purchase order
 def process_purchase_order(purchase_order): 
@@ -441,15 +517,35 @@ class QuoteView(DetailView):
         finalize = request.POST.get('finalize')
 
         if line_item_id:
-            line_item = get_object_or_404(quote.line_items,pk=line_item_id)
-            line_item.delete()
+            with transaction.atomic():
+                quote = Quote.objects.select_for_update().get(pk=quote.pk)
+                if (
+                    quote.status == Quote.Status.ORDERED
+                    or PurchaseOrder.objects.filter(quote=quote).exists()
+                ):
+                    return HttpResponseBadRequest(
+                        'Line items cannot be changed after a purchase order has been created.'
+                    )
+                line_item = get_object_or_404(quote.line_items, pk=line_item_id)
+                line_item.delete()
+                quote.recalculate_final_price()
             return redirect('quote_view', pk=quote.pk)
 
         if 'add_line_item' in request.POST:
             if line_item_form.is_valid():
-                line_item = line_item_form.save(commit=False)
-                line_item.quote = quote
-                line_item.save()
+                with transaction.atomic():
+                    quote = Quote.objects.select_for_update().get(pk=quote.pk)
+                    if (
+                        quote.status == Quote.Status.ORDERED
+                        or PurchaseOrder.objects.filter(quote=quote).exists()
+                    ):
+                        return HttpResponseBadRequest(
+                            'Line items cannot be changed after a purchase order has been created.'
+                        )
+                    line_item = line_item_form.save(commit=False)
+                    line_item.quote = quote
+                    line_item.save()
+                    quote.recalculate_final_price()
                 return redirect('quote_view', pk=quote.pk)
             return self.render_to_response(self.get_context_data(line_item=line_item))
     
@@ -464,6 +560,7 @@ class QuoteView(DetailView):
         elif 'add_discount' in request.POST:
             if discount_form.is_valid():
                 discount_form.save()
+                quote.recalculate_final_price()
                 return redirect('quote_view', pk=quote.pk)
             return self.render_to_response(self.get_context_data(discount_form=discount_form))
 
