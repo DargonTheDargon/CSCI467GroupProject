@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Quote #{{ quote.pk }}{% endblock %}
+{% block html_class %}print-quote-page{% endblock %}
+
+{% block topbar_buttons %}
+<div class="topbar-actions print-quote-actions">
+    <button type="button" id="print-quote-button">Print</button>
+</div>
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/create_purchase_order.css' %}">
+<link rel="stylesheet" href="{% static 'css/print_quote.css' %}">
+
+<div class="po-container print-quote">
+    <header class="print-quote-header">
+        <img src="{% static 'images/quick_quotes_logo.png' %}" alt="Quick Quotes" class="print-quote-logo">
+        <div>
+            <h1>Quote #{{ quote.pk }}</h1>
+            <p>Date: {{ printed_on|date:"F j, Y" }}</p>
+        </div>
+    </header>
+
+    <!-- customer and quote details -->
+    <div class="po-details">
+        <section class="po-card">
+            <h2>Customer</h2>
+            <dl>
+                <dt>Name</dt><dd>{{ quote.customer.name }}</dd>
+                <dt>Address</dt><dd>{{ quote.customer.street }}, {{ quote.customer.city }}</dd>
+                <dt>Contact</dt><dd>{{ quote.customer.contact }}</dd>
+            </dl>
+        </section>
+
+        <section class="po-card">
+            <h2>Quote</h2>
+            <dl>
+                <dt>Quote ID</dt><dd>#{{ quote.pk }}</dd>
+                <dt>Status</dt><dd>{{ quote.get_status_display }}</dd>
+            </dl>
+        </section>
+    </div>
+
+    <!-- line items -->
+    <div class="po-table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th class="po-amount">Qty</th>
+                    <th class="po-amount">Unit Price</th>
+                    <th class="po-amount">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in line_items %}
+                <tr>
+                    <td>{{ item.description }}</td>
+                    <td class="po-amount">{{ item.quantity }}</td>
+                    <td class="po-amount">${{ item.price }}</td>
+                    <td class="po-amount">${{ item.total_price|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="po-empty">No line items.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- pricing -->
+    <dl class="po-totals">
+        <dt>Subtotal</dt>
+        <dd>${{ subtotal }}</dd>
+
+        {% if quote_discount_total %}
+        <dt>Discount ({{ quote_discount_percent|floatformat:-2 }}%)</dt>
+        <dd>&minus;${{ quote_discount_total }}</dd>
+        {% endif %}
+
+        {% if final_discount_total %}
+        <dt>Price After Discount</dt>
+        <dd>${{ quoted_price }}</dd>
+        <dt>Final Discount{% if purchase_order.discount_type == "percent" %} ({{ purchase_order.discount_amount|floatformat:-2 }}%){% endif %}</dt>
+        <dd>&minus;${{ final_discount_total }}</dd>
+        {% endif %}
+        <dt class="po-grand-total">Total</dt>
+        <dd class="po-grand-total">${{ purchase_order.final_price }}</dd>
+    </dl>
+</div>
+
+<script>
+    (function () {
+        document.getElementById('print-quote-button').addEventListener('click', function () {
+            window.print();
+        });
+        // Open the browser's print preview automatically when launched from the Purchase Orders page
+        if (new URLSearchParams(window.location.search).has('autoprint')) {
+            window.addEventListener('load', function () { window.print(); });
+        }
+    })();
+</script>
+{% endblock %}

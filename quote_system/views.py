@@ -263,9 +263,9 @@ def sanction_interface(request):
     sanction_interface_url = build_sanction_interface_url()
     return render(request, 'sanction_interface.html', {'show_no_quote_error': show_no_quote_error, 'show_edit_confirmation': show_edit_confirmation, 'show_sanction_confirmation': show_sanction_confirmation, 'show_secret_notes': show_secret_notes, 'show_secret_notes_view': show_secret_notes_view, 'show_add_secret_note': show_add_secret_note, 'show_delete_secret_note_confirmation': show_delete_secret_note_confirmation, 'pending_note': pending_note, 'secret_note_form': secret_note_form, 'selected_quote': selected_quote, 'selected_quote_id': selected_quote_id, 'secret_notes': secret_notes, 'show_apply_discount': show_apply_discount, 'show_discount_amount_form': show_discount_amount_form, 'selected_discount_type': selected_discount_type, 'sanction_discount_form': sanction_discount_form, 'quotes': quotes, 'sanction_interface_url': sanction_interface_url})
 
-# list sanctioned quotes
+# list sanctioned quotes so they can be ordered
 @login_required
-def purchase_orders(request):
+def order_interface(request):
     # Use the same sort options as the Sanction Interface and default to ascending ID
     sort_order = {
         'id': 'pk',
@@ -292,15 +292,42 @@ def purchase_orders(request):
             | Q(status__icontains=search)
         )
     quotes = quotes.annotate(line_item_count=Count('line_items')).order_by(sort_order, 'pk')
+    return render(request, 'order_interface.html', {'quotes': quotes})
+
+# list ordered quotes so they can be printed
+@login_required
+def purchase_orders(request):
+    # Use the same sort options as the Sanction Interface and default to ascending ID
+    sort_order = {
+        'id': 'pk',
+        '-id': '-pk',
+        'priority': 'priority',
+        '-priority': '-priority'
+    }.get(request.GET.get('sort'), 'pk')
+    quotes = Quote.objects.filter(status=Quote.Status.ORDERED).select_related(
+        'customer', 'purchaseorder'
+    )
+    search = request.GET.get('search')
+    # Match the search term against customer, associate, or status
+    if search:
+        quotes = quotes.annotate(
+            sales_associate_name=Concat(
+                'sales_associate__user__first_name',
+                Value(' '),
+                'sales_associate__user__last_name',
+                output_field=CharField()
+            )
+        ).filter(
+            Q(sales_associate_name__icontains=search)
+            | Q(customer__name__icontains=search)
+            | Q(status__icontains=search)
+        )
+    quotes = quotes.annotate(line_item_count=Count('line_items')).order_by(sort_order, 'pk')
     return render(request, 'purchase_orders.html', {'quotes': quotes})
 
-# show details and create a purchase order for the selected quote
-@login_required
-def create_purchase_order(request, pk): 
-    quote = get_object_or_404(
-        Quote.objects.select_related('customer', 'sales_associate__user'), pk=pk
-    )
-    purchase_order = PurchaseOrder.objects.filter(quote=quote).first()
+# shared pricing summary used by the purchase order and printable quote pages
+# the quote and sanction discounts are combined into one discount
+def quote_pricing_context(quote):
     subtotal = quote.subtotal_price()
     quoted_price = quote.total_price()
     quote_discount_total = subtotal - quoted_price
@@ -309,15 +336,25 @@ def create_purchase_order(request, pk):
         quote_discount_percent = (
             quote_discount_total * Decimal('100') / subtotal
         ).quantize(Decimal('0.01'))
-    context = {
+    return {
         'quote': quote,
-        'purchase_order': purchase_order,
         'line_items': quote.line_items.all(),
         'subtotal': subtotal,
         'quote_discount_total': quote_discount_total,
         'quote_discount_percent': quote_discount_percent,
         'quoted_price': quoted_price,
     }
+
+# show details and create a purchase order for the selected quote
+@login_required
+def create_purchase_order(request, pk):
+    quote = get_object_or_404(
+        Quote.objects.select_related('customer', 'sales_associate__user'), pk=pk
+    )
+    purchase_order = PurchaseOrder.objects.filter(quote=quote).first()
+    context = quote_pricing_context(quote)
+    context['purchase_order'] = purchase_order
+    quoted_price = context['quoted_price']
     if purchase_order:
         context['final_discount_total'] = quoted_price - purchase_order.final_price
     elif quote.status == Quote.Status.SANCTIONED:
@@ -383,12 +420,23 @@ def create_purchase_order(request, pk):
             # success message (no email actually sent)
             messages.success(
                 request,
-                f"The order was placed on {date_format(timezone.localdate(processing_date), 'F j, Y')} "
-                f"and an email was sent to {quote.customer.contact}.",
+                f"The order was placed on {date_format(timezone.localdate(processing_date), 'F j, Y')}.",
             )
             return redirect('create_purchase_order', pk=quote.pk)
         context['form'] = form
     return render(request, 'create_purchase_order.html', context)
+
+# printable quote
+@login_required
+def print_quote(request, pk):
+    quote = get_object_or_404(Quote.objects.select_related('customer'), pk=pk)
+    # only quotes that have been converted to purchase orders can be printed
+    purchase_order = get_object_or_404(PurchaseOrder, quote=quote)
+    context = quote_pricing_context(quote)
+    context['purchase_order'] = purchase_order
+    context['final_discount_total'] = context['quoted_price'] - purchase_order.final_price
+    context['printed_on'] = timezone.localdate()
+    return render(request, 'print_quote.html', context)
 
 # return processing date and commission rate for a purchase order
 def process_purchase_order(purchase_order): 
