@@ -5,35 +5,38 @@
 {% block html_class %}purchase-orders-page{% endblock %}
 
 {% block topbar_buttons %}
+{# Search uses the query string and sort links keep the search term #}
 <div class="topbar-actions">
-    <button type="button" id="search-toggle" aria-label="Open search">Search</button>
+    <form class="topbar-actions" method="get">
+        <input class="search-bar" type="text" name="search" value="{{ request.GET.search|default:'' }}" placeholder="Lookup by sales associate, customer, status">
+        <button type="submit" id="search-toggle" aria-label="Search quotes">Search</button>
+    </form>
     <button type="button" class="sort-button" aria-label="Sort" popovertarget="dropdown-menu">Sort</button>
 </div>
 {% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'css/purchase_orders.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/purchase_orders.css' %}">
 
+{# Sort links change the order and Reset clears the filters #}
 <div id="dropdown-menu" popover="auto" class="side-menu">
     <ul role="menu">
         <li role="menuitem"><a href="{% querystring sort="id" %}">ID Ascending</a></li>
         <li role="menuitem"><a href="{% querystring sort="-id" %}">ID Descending</a></li>
         <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Ascending</a></li>
         <li role="menuitem"><a href="{% querystring sort="-priority" %}">Priority Descending</a></li>
-        <li role="menuitem"><a href="{% querystring sort="customer" %}">Customer A-Z</a></li>
-        <li role="menuitem"><a href="{% querystring sort="-customer" %}">Customer Z-A</a></li>
         <li role="menuitem"><a href="{% url 'purchase_orders' %}">Reset</a></li>
     </ul>
 </div>
 
 <div class="po-list-container">
-    <h1>Order Interface</h1>
+    <h1>Purchase Orders</h1>
 
     <div class="po-list-table-wrapper">
         <table>
             <thead>
                 <tr>
-                    <th scope="col">Sanctioned Quotes</th>
+                    <th scope="col">Ordered Quotes</th>
                 </tr>
             </thead>
             <tbody>
@@ -46,13 +49,15 @@
                                 <span class="po-list-quote-title">Quote #{{ quote.pk }}: {{ quote.customer.name }}</span>
                                 <span>Status: {{ quote.get_status_display }}</span>
                                 <span>Line Item(s): {{ quote.line_item_count }}</span>
-                                <span>Final Price: ${{ quote.final_price|floatformat:2 }}</span>
+                                <span>Final Price: ${{ quote.purchaseorder.final_price|default:quote.final_price|floatformat:2 }}</span>
+                                <span>Order Date: {{ quote.purchaseorder.processing_date|date:"F j, Y" }}</span>
                                 <span>Priority: <span class="priority-badge priority-{{ quote.get_priority_display|lower }}">{{ quote.get_priority_display }}</span></span>
                             </div>
-                            <a class="po-list-create-button" href="{% url 'create_purchase_order' quote.pk %}">Create purchase order</a>
+                            {# Opens the quote in a new tab and starts the print preview #}
+                            <a class="po-list-create-button" href="{% url 'print_quote' quote.pk %}?autoprint=1" target="_blank" rel="noopener">Print Quote</a>
                         </div>
                         {% empty %}
-                        <p class="po-list-no-quotes">No sanctioned quotes found.</p>
+                        <p class="po-list-no-quotes">No ordered quotes found.</p>
                         {% endfor %}
                         </div>
                     </td>

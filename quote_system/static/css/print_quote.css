@@ -1,0 +1,66 @@
+/* Printable quote */
+.print-quote-actions {
+    justify-content: flex-end;
+}
+
+.print-quote-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #ff9800;
+}
+
+.print-quote-header h1 {
+    margin: 0;
+    text-align: right;
+}
+
+.print-quote-header p {
+    margin: 5px 0 0;
+    text-align: right;
+}
+
+.print-quote-logo {
+    max-height: 60px;
+    width: auto;
+}
+
+@media print {
+    @page {
+        margin: 0.5in;
+    }
+
+    /* Hide the app navigation and page buttons */
+    .topbar {
+        display: none;
+    }
+
+    /* Keep the orange headers and accents when printing */
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .po-container {
+        max-width: none;
+        padding: 0;
+    }
+
+    /* Print the cards side by side*/
+    .po-details {
+        flex-direction: row;
+    }
+
+    .po-table-wrapper {
+        overflow: visible;
+    }
+
+    .po-container tr,
+    .po-card,
+    .po-totals {
+        break-inside: avoid;
+    }
+}

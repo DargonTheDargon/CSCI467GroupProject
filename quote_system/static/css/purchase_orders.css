@@ -195,3 +195,10 @@ html.purchase-orders-page body {
         overflow-y: auto;
     }
 }
+
+/* Keep the sort button highlighted while its menu is open or hovered (matches the Sanction Interface) */
+html.purchase-orders-page:has(#dropdown-menu:popover-open) .sort-button,
+html.purchase-orders-page .topbar .topbar-actions .sort-button:hover {
+    color: #ffffff;
+    background-color: #e68a00;
+}
