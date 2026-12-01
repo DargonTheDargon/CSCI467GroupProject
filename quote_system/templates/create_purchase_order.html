@@ -48,18 +48,22 @@
             <thead>
                 <tr>
                     <th>Description</th>
-                    <th class="po-amount">Price</th>
+                    <th class="po-amount">Qty</th>
+                    <th class="po-amount">Unit Price</th>
+                    <th class="po-amount">Total</th>
                 </tr>
             </thead>
             <tbody>
                 {% for item in line_items %}
                 <tr>
                     <td>{{ item.description }}</td>
+                    <td class="po-amount">{{ item.quantity }}</td>
                     <td class="po-amount">${{ item.price }}</td>
+                    <td class="po-amount">${{ item.total_price|floatformat:2 }}</td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="2" class="po-empty">No line items.</td>
+                    <td colspan="4" class="po-empty">No line items.</td>
                 </tr>
                 {% endfor %}
             </tbody>
