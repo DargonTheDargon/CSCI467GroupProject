@@ -30,6 +30,8 @@
                 <p style="margin-block-start: 0.1em;"> {{quote.customer.contact}} </p>
                 <p class="label">Sales Associate: </p>
                 <p style="margin-block-start: 0.1em;"> {{quote.sales_associate.user.first_name}} {{quote.sales_associate.user.last_name}} </p>
+                <p class="label">Priority: </p>
+                <p style="margin-block-start: 0.1em;"> {{quote.get_priority_display}} </p>
             </div>
             <div class="line-item-list">
                 <ul>
@@ -93,6 +95,13 @@
                         </form>
                     </div>
                 </div>
+                <div class="priority">
+                        <form method="POST">
+                            {% csrf_token %}
+                            {{ priority_form.as_p }}
+                            <button type="submit" name="add_priority">Update Priority</button>
+                        </form>
+                    </div>
                 <div class="discount">
                     <form method="POST">
                         {% csrf_token %}

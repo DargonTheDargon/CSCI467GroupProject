@@ -37,6 +37,13 @@ class DiscountForm(forms.ModelForm):
                 self.add_error('discount_amount', 'A percentage discount cannot be more than 100%.')
         return cleaned_data
 
+class PriorityForm(forms.ModelForm):
+    class Meta:
+        model = Quote
+        fields = ['priority']
+        widgets = {
+            'priority':forms.RadioSelect()}
+
 class PurchaseOrderForm(forms.ModelForm):
     class Meta:
         model = PurchaseOrder

@@ -15,7 +15,7 @@ from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
-from .forms import DiscountForm, EditAssociateForm, EditCommissionForm, LineItemForm, NoteForm, AddAssociateForm, PurchaseOrderForm
+from .forms import DiscountForm, EditAssociateForm, EditCommissionForm, LineItemForm, NoteForm, AddAssociateForm, PriorityForm, PurchaseOrderForm
 from .models import Customer, PurchaseOrder, Quote, SalesAssociate, User
 
 
@@ -377,6 +377,10 @@ class QuoteListView(ListView):
                 queryset = queryset.order_by("id")
             elif sort == "-id":
                 queryset = queryset.order_by("-id")
+            elif sort == "priority":
+                queryset = queryset.order_by("priority", "id")
+            elif sort == "-priority":
+                queryset = queryset.order_by("-priority", "id")
 
         search = self.request.GET.get('search')
         if search:
@@ -401,19 +405,31 @@ class QuoteListView(ListView):
             context = super().get_context_data(**kwargs)
             context['customers'] = Customer.objects.all()
             context['sales_associates'] = SalesAssociate.objects.all()
+            context['priority_choices'] = Quote.Priority.choices
             return context
 
     def post(self, request, *args, **kwargs):
 
         if 'add_quote' in request.POST:
             sales_associate_data = request.POST.get('sales-associate')
-            print(sales_associate_data)
             customer_data = request.POST.get('customer')
-            quote = Quote(sales_associate_id = sales_associate_data, customer_id = customer_data)
+
+            try:
+                priority = int(request.POST.get('priority'))
+            except (TypeError, ValueError):
+                priority = Quote.Priority.NORMAL  # Default to NORMAL if the value is not valid
+            if priority not in Quote.Priority.values:
+                priority = Quote.Priority.NORMAL  # Default to NORMAL if the value is not valid
+
+            quote = Quote(
+                sales_associate_id=sales_associate_data,
+                customer_id=customer_data,
+                priority=priority                
+            )
             quote.save()
-            
-        return redirect('quote_view', pk=quote.pk)
-        
+            return redirect('quote_view', pk=quote.pk)
+
+        return redirect('quote_list')
 
 class QuoteView(DetailView):
     template_name = 'quote_view.html'
@@ -427,6 +443,7 @@ class QuoteView(DetailView):
         context.setdefault('line_item_form',LineItemForm())
         context.setdefault('note_form',NoteForm())
         context.setdefault('discount_form',DiscountForm())
+        context.setdefault('priority_form',PriorityForm(instance=self.object))
         context['discount_type'] = Quote.DiscountType.choices
         context['from_sanction_interface'] = self.request.GET.get('source') == 'sanction'
         return context
@@ -437,6 +454,7 @@ class QuoteView(DetailView):
         line_item_form = LineItemForm(request.POST)
         note_form = NoteForm(request.POST)
         discount_form = DiscountForm(request.POST, instance=quote)
+        priority_form = PriorityForm(request.POST, instance=quote)
         line_item_id = request.POST.get('delete_line_item')
         finalize = request.POST.get('finalize')
 
@@ -466,6 +484,12 @@ class QuoteView(DetailView):
                 discount_form.save()
                 return redirect('quote_view', pk=quote.pk)
             return self.render_to_response(self.get_context_data(discount_form=discount_form))
+
+        elif 'add_priority' in request.POST:
+            if priority_form.is_valid():
+                priority_form.save()
+                return redirect('quote_view', pk=quote.pk)
+            return self.render_to_response(self.get_context_data(priority_form=priority_form))
 
         elif 'finalize' in request.POST:
             if (quote.status == 'draft'):
