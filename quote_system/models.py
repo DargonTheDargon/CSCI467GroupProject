@@ -81,6 +81,7 @@ class Quote(models.Model):
         max_digits=10, decimal_places=2, default=0
     )
     final_price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    created_date = models.DateTimeField(default=timezone.now)
 
     # Helper function that can be called
     def calculate_discount(self,base_amount: Decimal) -> Decimal: 
@@ -100,7 +101,7 @@ class Quote(models.Model):
         return [quote_discount, sanction_discount]
 
     # Pre-discount total price
-    def subtotal_price(self):
+    def subtotal_price(self) -> Decimal:
         result =  self.line_items.aggregate( #Used Claude to generate the aggregate function because I didn't know how to use the F library (Vince)
             total_price = Sum(F('quantity')*F('price'),output_field=DecimalField(max_digits=10,decimal_places=2))
         )
@@ -112,7 +113,7 @@ class Quote(models.Model):
         return subtotal_cost
 
     # Total price after applying discount
-    def total_price(self):
+    def total_price(self) -> Decimal:
         subtotal = self.subtotal_price()
         combined_discount = calculate_combined_discount(
             subtotal, self.discount_stages()

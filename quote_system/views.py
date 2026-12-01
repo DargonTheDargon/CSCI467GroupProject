@@ -1,5 +1,7 @@
+import csv
 from decimal import Decimal
 
+from dateutil import parser
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth import logout as auth_logout
@@ -7,7 +9,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import CharField, Count, F, Q, Value
 from django.db.models.functions import Concat, Lower
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -22,9 +24,9 @@ from .forms import (
     EditCommissionForm,
     LineItemForm,
     NoteForm,
+    PriorityForm,
     PurchaseOrderForm,
     SanctionDiscountForm,
-    PriorityForm,
 )
 from .models import (
     MAX_DISCOUNT_PERCENT,
@@ -334,7 +336,7 @@ def quote_pricing_context(quote):
     quote_discount_percent = Decimal('0.00')
     if subtotal:
         quote_discount_percent = (
-            quote_discount_total * Decimal('100') / subtotal
+            quote_discount_total * Decimal(100) / subtotal
         ).quantize(Decimal('0.01'))
     return {
         'quote': quote,
@@ -389,7 +391,7 @@ def create_purchase_order(request, pk):
                         'subtotal': subtotal,
                         'quote_discount_total': quote_discount,
                         'quote_discount_percent': (
-                            quote_discount * Decimal('100') / subtotal
+                            quote_discount * Decimal(100) / subtotal
                         ).quantize(Decimal('0.01')) if subtotal else Decimal('0.00'),
                         'quoted_price': quoted_price,
                         'form': form,
@@ -510,17 +512,28 @@ class QuoteListView(ListView):
     template_name = 'quote_list.html'
         
     def get_queryset(self):
-        queryset = Quote.objects.all()
+        queryset = Quote.objects.annotate(
+            sales_associate_name=Concat(
+                'sales_associate__user__first_name',
+                Value(' '),
+                'sales_associate__user__last_name',
+                output_field=CharField()
+            )
+        )
         sort = self.request.GET.get('sort')
         if sort:
             if sort == "status":
                 queryset = queryset.order_by("status")
             elif sort == "-status":
                 queryset = queryset.order_by("-status")
-            elif sort == "id":
-                queryset = queryset.order_by("id")
-            elif sort == "-id":
-                queryset = queryset.order_by("-id")
+            elif sort == "date_created":
+                queryset = queryset.order_by("created_date")
+            elif sort == "-date_created":
+                queryset = queryset.order_by("-created_date")
+            elif sort == "sales_associate":
+                queryset = queryset.order_by("sales_associate_name")
+            elif sort == "-sales_associate":
+                queryset = queryset.order_by("-sales_associate_name")
             elif sort == "priority":
                 queryset = queryset.order_by("priority", "id")
             elif sort == "-priority":
@@ -528,19 +541,34 @@ class QuoteListView(ListView):
 
         search = self.request.GET.get('search')
         if search:
-            queryset = queryset.annotate(
-                sales_associate_name=Concat(
-                    'sales_associate__user__first_name',
-                    Value(' '),
-                    'sales_associate__user__last_name',
-                    output_field=CharField()
-                )
-            )
-            queryset = queryset.filter(
+
+            try:
+                date_search = parser.parse(search)
+            except BaseException:
+                date_search = None
+
+            #gather the labels of the priority levels in the Priority class of the quote model, since the Model stores each priority as an Integer, so it can be searched
+            priority_list = []
+            for priority in Quote.Priority:
+                if search.lower() in priority.label.lower():
+                    priority_list.append(priority.value)
+
+            query_filter = (
                 Q(sales_associate_name__icontains=search)
                 | Q(customer__name__icontains=search)
                 | Q(status__icontains=search)
+                | Q(created_date__icontains=search)
+                | Q(priority__in=priority_list)
             )
+
+            if date_search:
+               query_filter = query_filter | Q(created_date__date=date_search)
+            
+            queryset = queryset.filter(
+                query_filter
+            )
+
+
         if (self.request.user.role == User.Role.SALES_ASSOCIATE):
             queryset = queryset.filter(sales_associate__user=self.request.user)
         return queryset
@@ -552,8 +580,13 @@ class QuoteListView(ListView):
             context['priority_choices'] = Quote.Priority.choices
             return context
 
-    def post(self, request, *args, **kwargs):
+    def get(self, request, *args, **kwargs):
+        if request.GET.get("format") == "csv":
+            return self.export_csv(request)
+        else:
+            return super().get(request, *args, **kwargs)
 
+    def post(self, request, *args, **kwargs):
         if 'add_quote' in request.POST:
             sales_associate_data = request.POST.get('sales-associate')
             customer_data = request.POST.get('customer')
@@ -574,6 +607,19 @@ class QuoteListView(ListView):
             return redirect('quote_view', pk=quote.pk)
 
         return redirect('quote_list')
+
+    def export_csv(self, request):
+        filename = "quote_export_list.csv"
+        queryset = self.get_queryset()
+        response = HttpResponse(
+            content_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+        writer = csv.writer(response)
+        writer.writerow(["ID", "Customer", "Sales Associate", "Status", "Date", "Cost"])
+        for row in queryset:
+            writer.writerow([row.id, row.customer.name, row.sales_associate_name, row.status, row.created_date, row.total_price()])
+        return response
 
 class QuoteView(DetailView):
     template_name = 'quote_view.html'
