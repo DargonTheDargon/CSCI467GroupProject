@@ -92,6 +92,12 @@ p.amount {
     margin-right:auto;   
 }
 
+.priority {
+    width: 90%;
+    margin-left:auto;
+    margin-right:auto;      
+}
+
 .totals {
     width: 90%;
     margin-left:auto;
