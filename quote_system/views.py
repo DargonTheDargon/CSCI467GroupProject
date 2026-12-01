@@ -476,21 +476,26 @@ class QuoteListView(ListView):
             elif sort == "-priority":
                 queryset = queryset.order_by("-priority", "id")
 
-        search = self.request.GET.get('search','').strip()
+        search = self.request.GET.get('search')
         if search:
-            #cache last search
-            self.request.session['last_search'] = search
 
             try:
                 date_search = parser.parse(search)
             except BaseException:
                 date_search = None
 
+            #gather the labels of the priority levels in the Priority class of the quote model, since the Model stores each priority as an Integer, so it can be searched
+            priority_list = []
+            for priority in Quote.Priority:
+                if search.lower() in priority.label.lower():
+                    priority_list.append(priority.value)
+
             query_filter = (
                 Q(sales_associate_name__icontains=search)
                 | Q(customer__name__icontains=search)
                 | Q(status__icontains=search)
                 | Q(created_date__icontains=search)
+                | Q(priority__in=priority_list)
             )
 
             if date_search:
@@ -541,16 +546,16 @@ class QuoteListView(ListView):
         return redirect('quote_list')
 
     def export_csv(self, request):
-        filename = "quote_list.csv"
+        filename = "quote_export_list.csv"
         queryset = self.get_queryset()
         response = HttpResponse(
             content_type="text/csv",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
         writer = csv.writer(response)
-        writer.writerow(["ID", "Customer", "Status", "Cost"])
+        writer.writerow(["ID", "Customer", "Sales Associate", "Status", "Date", "Cost"])
         for row in queryset:
-            writer.writerow([row.id, row.customer.name, row.status, row.total_price()])
+            writer.writerow([row.id, row.customer.name, row.sales_associate_name, row.status, row.created_date, row.total_price()])
         return response
 
 class QuoteView(DetailView):
