@@ -7,7 +7,7 @@ from django.db.models import DecimalField, F, Sum
 from django.utils import timezone
 
 # The quote and purchase-order discounts share this percentage limit
-MAX_DISCOUNT_PERCENT = Decimal("25")
+MAX_DISCOUNT_PERCENT = Decimal(25)
 # Keep discount calculations precise to the nearest cent
 CENT = Decimal("0.01")
 

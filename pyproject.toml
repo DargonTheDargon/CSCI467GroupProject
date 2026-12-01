@@ -12,3 +12,13 @@ dependencies = [
 dev = [
     "ruff>=0.17.2",
 ]
+
+[tool.ruff]
+extend-exclude = [
+    "migrations",
+]
+
+[tool.ruff.lint]
+ignore = [
+    "BLE001",
+]

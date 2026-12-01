@@ -37,8 +37,8 @@
                     <li role="menuitem"><a href="{% querystring sort="-status" %}">Status Z to A</a></li>
                     <li role="menuitem"><a href="{% querystring sort="date_created" %}">Date Newest</a></li>
                     <li role="menuitem"><a href="{% querystring sort="-date_created" %}">Date Oldest</a></li>
-                    <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Ascending</a></li>
-                    <li role="menuitem"><a href="{% querystring sort="-priority" %}">Priority Descending</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="-priority" %}">Priority High to Low</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Low to High</a></li>
                 </ul>
             </div>
             <ul class="quote_list">
@@ -73,7 +73,7 @@
                     <select name="customer" id="select-customer">
                         <option value="">Choose customer</option>
                         {% for customer in customers %}
-                        <option value="{{customer.id}}"> {{ customer.name }}{{customer.id}} </option>
+                        <option value="{{customer.id}}"> {{ customer.name }}</option>
                         {% endfor %}
                     </select> </br>
                     {% csrf_token %}

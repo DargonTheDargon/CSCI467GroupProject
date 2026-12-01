@@ -7,12 +7,13 @@ from .models import (
     Note,
     PurchaseOrder,
     Quote,
+    SalesAssociate,
     User,
     calculate_combined_discount,
     calculate_discount_amount,
     maximum_discount_amount,
-    SalesAssociate
 )
+
 
 class LineItemForm(forms.ModelForm):
     class Meta:
@@ -79,23 +80,12 @@ class DiscountForm(forms.ModelForm):
         return cleaned_data
 
 # Priority form for selecting the priority of a quote
-
 class PriorityForm(forms.ModelForm):
     class Meta:
         model = Quote
         fields = ['priority']
         widgets = {
             'priority':forms.RadioSelect()}
-
-class PurchaseOrderForm(forms.ModelForm):
-    class Meta:
-        model = PurchaseOrder
-        fields = ['discount_type', 'discount_amount']
-        labels = {
-            'discount_type': 'Final Discount Type',
-            'discount_amount': 'Final Discount',
-        }
-    # validate that the discount is not negative and that a percentage discount is not more than 100%
 
 class SanctionDiscountForm(forms.Form):
     discount_type = forms.ChoiceField(
