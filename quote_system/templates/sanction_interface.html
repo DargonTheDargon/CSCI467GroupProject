@@ -23,6 +23,8 @@
     <ul role="menu">
         <li role="menuitem"><a href="{% querystring sort="id" notes=None %}">ID Ascending</a></li>
         <li role="menuitem"><a href="{% querystring sort="-id" notes=None %}">ID Descending</a></li>
+        <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Ascending</a></li>
+        <li role="menuitem"><a href="{% querystring sort="-priority" %}">Priority Descending</a></li>
         <li role="menuitem"><a href="{% url 'sanction_interface' %}">Reset</a></li>
     </ul>
 </div>
@@ -70,6 +72,7 @@
                                 <span>Status: {{ quote.get_status_display }}</span>
                                 <span>Line Item(s): {{ quote.line_item_count }}</span>
                                 <span>Final Price: ${{ quote.final_price|floatformat:2 }}</span>
+                                <span>Priority: <span class="priority-badge priority-{{ quote.get_priority_display|lower }}">{{ quote.get_priority_display }}</span></span>
                             </button>
                         </form>
                         {% empty %}
