@@ -3,19 +3,21 @@ from decimal import Decimal
 
 from dateutil import parser
 from django.contrib import messages
-from django.contrib.auth import authenticate, login
-from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import LoginView as DjangoLoginView
 from django.db import transaction
 from django.db.models import CharField, Count, F, Q, Value
 from django.db.models.functions import Concat, Lower
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
+
+from quote_system.tasks import sync_customer_database
 
 from .forms import (
     AddAssociateForm,
@@ -40,35 +42,9 @@ from .models import (
 )
 
 
-@require_POST
-def logout_page(request):
-    auth_logout(request)
-    return redirect('login')
+class LoginView(DjangoLoginView):
+    template_name = "login.html"
 
-def login_page(request):
-    if request.method == 'POST':
-        user = authenticate(request, username=request.POST.get('username'), password=request.POST.get('password'))
-        if user is not None:
-            login(request, user)
-            return redirect('quote_list')  # Redirect to the quote list page after successful login
-        
-        return render(request, 'login.html', {'error': 'Invalid username or password.'})
-    
-    return render(request, 'login.html')
-
-@login_required
-def quote_list(request):
-    sales_associates = SalesAssociate.objects.all()
-    customers = Customer.objects.all()
-    context = {
-        'sales_associates':sales_associates,
-        'customers':customers
-    }
-    return render(request, 'quote_list.html',context)
-
-@login_required
-def quote_view(request):
-    return render(request, 'quote_view.html')
 
 @login_required
 def sanction_interface(request):
@@ -499,27 +475,37 @@ def edit_associate(request, pk): # view to edit an existing sales associate. Onl
 @login_required
 @require_POST
 @user_passes_test(is_admin)
-def delete_associate(request, pk): # view to delete an existing sales associate. Only accessible by admin users.
+def delete_associate(request: HttpRequest, pk): # view to delete an existing sales associate. Only accessible by admin users.
     associate = get_object_or_404(SalesAssociate, pk=pk)
-    if request.method == 'POST':
-        user = associate.user
-        associate.delete()
-        return redirect('associates')
-    return render(request, 'delete_associate.html', {'associate': associate})
+    if associate.user == request.user:
+        return HttpResponseBadRequest("Cannot delete yourself!")
+    associate.delete()
+    return redirect('associates')
 
 # Class-based view for interface 1.
-class QuoteListView(ListView):
+class QuoteListView(LoginRequiredMixin, ListView):
     template_name = 'quote_list.html'
-        
+
     def get_queryset(self):
         queryset = Quote.objects.annotate(
-            sales_associate_name=Concat(
+            sales_associate_name=Concat( # Concatenate the first and last name of the sales associate into one string
                 'sales_associate__user__first_name',
                 Value(' '),
                 'sales_associate__user__last_name',
                 output_field=CharField()
             )
         )
+
+        queryset = self.sort_queryset(queryset)
+        queryset = self.filter_queryset(queryset)
+
+        if (self.request.user.role == User.Role.SALES_ASSOCIATE): # Filter the list of quotes to only those created by the logged in sales associate
+            queryset = queryset.filter(sales_associate__user=self.request.user)
+
+        return queryset
+
+    def sort_queryset(self, queryset):
+        # Extract sort case from get request and use order_by function for ascending/descending functionality
         sort = self.request.GET.get('sort')
         if sort:
             if sort == "status":
@@ -538,22 +524,24 @@ class QuoteListView(ListView):
                 queryset = queryset.order_by("priority", "id")
             elif sort == "-priority":
                 queryset = queryset.order_by("-priority", "id")
+    
+        return queryset
 
+    def filter_queryset(self, queryset):
         search = self.request.GET.get('search')
         if search:
-
-            try:
+            try: # Try and parse a string that matches one of the parsing conditions for something that resembles a date (e.g. dec 1, 12-1, 12/1)
                 date_search = parser.parse(search)
             except BaseException:
-                date_search = None
+                date_search = None # If the parser cannot parse a valid date from the search term, do nothing
 
             #gather the labels of the priority levels in the Priority class of the quote model, since the Model stores each priority as an Integer, so it can be searched
             priority_list = []
             for priority in Quote.Priority:
-                if search.lower() in priority.label.lower():
+                if search.casefold() in priority.label.casefold():
                     priority_list.append(priority.value)
 
-            query_filter = (
+            query_filter = ( # Filter the quote query set to the results that contain the search term.
                 Q(sales_associate_name__icontains=search)
                 | Q(customer__name__icontains=search)
                 | Q(status__icontains=search)
@@ -561,19 +549,13 @@ class QuoteListView(ListView):
                 | Q(priority__in=priority_list)
             )
 
-            if date_search:
+            if date_search: # If there's a valid date that was searched, add that search term to the query, else just return a non-date filtered query
                query_filter = query_filter | Q(created_date__date=date_search)
             
-            queryset = queryset.filter(
-                query_filter
-            )
-
-
-        if (self.request.user.role == User.Role.SALES_ASSOCIATE):
-            queryset = queryset.filter(sales_associate__user=self.request.user)
+            queryset = queryset.filter(query_filter)
         return queryset
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs): # A custom context to force load all of the customer, sales associate, and priority data for quotes.
             context = super().get_context_data(**kwargs)
             context['customers'] = Customer.objects.all()
             context['sales_associates'] = SalesAssociate.objects.all()
@@ -581,6 +563,7 @@ class QuoteListView(ListView):
             return context
 
     def get(self, request, *args, **kwargs):
+        sync_customer_database.enqueue()
         if request.GET.get("format") == "csv":
             return self.export_csv(request)
         else:
@@ -593,9 +576,8 @@ class QuoteListView(ListView):
 
             try:
                 priority = int(request.POST.get('priority'))
+                priority = Quote.Priority(priority)
             except (TypeError, ValueError):
-                priority = Quote.Priority.NORMAL  # Default to NORMAL if the value is not valid
-            if priority not in Quote.Priority.values:
                 priority = Quote.Priority.NORMAL  # Default to NORMAL if the value is not valid
 
             quote = Quote(
@@ -646,7 +628,6 @@ class QuoteView(DetailView):
         discount_form = DiscountForm(request.POST, instance=quote)
         priority_form = PriorityForm(request.POST, instance=quote)
         line_item_id = request.POST.get('delete_line_item')
-        finalize = request.POST.get('finalize')
 
         if line_item_id:
             with transaction.atomic():

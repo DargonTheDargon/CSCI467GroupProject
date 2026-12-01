@@ -197,8 +197,8 @@ html.order-interface-page body {
 }
 
 /* Keep the sort button highlighted while its menu is open or hovered (matches the Sanction Interface) */
-html.order-interface-page:has(#dropdown-menu:popover-open) .sort-button,
-html.order-interface-page .topbar .topbar-actions .sort-button:hover {
+html.order-interface-page:has(#dropdown-menu:popover-open) .topbar-action-button,
+html.order-interface-page .topbar .topbar-actions .topbar-action-button:hover {
     color: #ffffff;
     background-color: #e68a00;
 }

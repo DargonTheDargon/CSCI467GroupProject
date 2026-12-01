@@ -14,16 +14,16 @@
         <div class="topbar-actions">
             <form class="topbar-actions" method="GET">
                 <input class="search-bar" type="text" name="search" placeholder="Lookup by sales associate, customer, status, date" value="{{ request.GET.search }}">
-                <button type="submit" id="search-toggle" aria-label="Open search">Search</button>
+                <button type="submit" id="search-toggle" aria-label="Open search" class="search-button">Search</button>
             </form>
-        </div>
-        <div>
-            <button type="button" class="sort-button" aria-label="Sort" popovertarget="dropdown-menu">Sort</button>
-        </div>
-        <div>
-            <a href="{% querystring format='csv' %}" download class="sort-button">
-                Export
-            </a>
+            <div>
+                <button type="button" class="topbar-action-button" aria-label="Sort" popovertarget="dropdown-menu">Sort</button>
+            </div>
+            <div>
+                <a href="{% querystring format='csv' %}" download class="topbar-action-button">
+                    Export
+                </a>
+            </div>
         </div>
     {% endblock %}
     
@@ -37,27 +37,27 @@
                     <li role="menuitem"><a href="{% querystring sort="-status" %}">Status Z to A</a></li>
                     <li role="menuitem"><a href="{% querystring sort="date_created" %}">Date Newest</a></li>
                     <li role="menuitem"><a href="{% querystring sort="-date_created" %}">Date Oldest</a></li>
-                    <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Ascending</a></li>
-                    <li role="menuitem"><a href="{% querystring sort="-priority" %}">Priority Descending</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="-priority" %}">Priority High to Low</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Low to High</a></li>
                 </ul>
             </div>
             <ul class="quote_list">
                 {% for quote in quote_list %}
                     <li class="quote-item">
                         <div class="quote-item-top">
-                            <a href = "{% url 'quote_view' quote.pk %}">
+                            <a href = "{% url 'quote_view' quote.pk %}" class="quote-item-title">
                             Quote for {{quote.customer}} by {{quote.sales_associate.user.first_name}} 
                             {{quote.sales_associate.user.last_name}}</a>
                         </div>
                         <div class="quote-item-bottom">
                             {% if quote.status == 'draft' %}
-                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="lightblue"/></svg> {{quote.status}} </span>
+                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="lightblue"/></svg> {{quote.get_status_display}} </span>
                             {% elif quote.status == 'finalized' %}
-                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="green"/></svg> {{quote.status}} </span>
+                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="green"/></svg> {{quote.get_status_display}} </span>
                             {% elif quote.status == 'sanctioned' %}
-                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="red"/></svg> {{quote.status}} </span>
+                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="red"/></svg> {{quote.get_status_display}} </span>
                             {% elif quote.status == 'ordered' %}
-                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="yellow"/></svg> {{quote.status}} </span>
+                            <span> <svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="yellow"/></svg> {{quote.get_status_display}} </span>
                             {% endif %}
                             <span class="quote-date"> Date created: {{quote.created_date|date}} </span>
                             <span class="priority-badge priority-{{ quote.get_priority_display|lower }}">{{ quote.get_priority_display }}</span>
@@ -73,7 +73,7 @@
                     <select name="customer" id="select-customer">
                         <option value="">Choose customer</option>
                         {% for customer in customers %}
-                        <option value="{{customer.id}}"> {{ customer.name }}{{customer.id}} </option>
+                        <option value="{{customer.id}}"> {{ customer.name }}</option>
                         {% endfor %}
                     </select> </br>
                     {% csrf_token %}

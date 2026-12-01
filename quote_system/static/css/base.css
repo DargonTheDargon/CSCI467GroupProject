@@ -5,7 +5,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: 'Rubik', Arial, sans-serif;
 }
 
 a.exit {
@@ -106,7 +106,7 @@ a.exit {
     flex: 1;
 }
 
-.topbar-actions button {
+.topbar-actions .search-button {
     min-width: 44px;
     min-height: 44px;
     padding: 0.5rem 0.75rem;
@@ -122,8 +122,8 @@ a.exit {
     background-color: #e68a00;
 }
 
-.sort-button {
-    anchor-name: --sort-button;
+.topbar-action-button {
+    anchor-name: --topbar-action-button;
     width: 4.5rem;
     height: 2.5rem;
     min-width: 0;
@@ -140,7 +140,7 @@ a.exit {
     align-content: center;
 }
 
-.topbar .topbar-actions .sort-button:hover {
+.topbar .topbar-actions .topbar-action-button:hover {
     color: #000;
     background-color: #fff;
 }
@@ -156,7 +156,7 @@ a.exit {
     max-width: fit-content;
     border: none;
 
-    position-anchor: --sort-button;
+    position-anchor: --topbar-action-button;
 }
 
 #dropdown-menu:popover-open {

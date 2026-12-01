@@ -38,8 +38,8 @@
 }
 
 /* Keep the sort button highlighted while its menu is open or hovered */
-html.sanction-interface-page:has(#dropdown-menu:popover-open) .sort-button,
-html.sanction-interface-page .topbar .topbar-actions .sort-button:hover {
+html.sanction-interface-page:has(#dropdown-menu:popover-open) .topbar-action-button,
+html.sanction-interface-page .topbar .topbar-actions .topbar-action-button:hover {
     color: #ffffff;
     background-color: #e68a00;
 }

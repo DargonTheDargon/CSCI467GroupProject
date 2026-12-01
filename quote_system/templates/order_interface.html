@@ -9,9 +9,9 @@
 <div class="topbar-actions">
     <form class="topbar-actions" method="get">
         <input class="search-bar" type="text" name="search" value="{{ request.GET.search|default:'' }}" placeholder="Lookup by sales associate, customer, status">
-        <button type="submit" id="search-toggle" aria-label="Search quotes">Search</button>
+        <button type="submit" id="search-toggle" aria-label="Search quotes" class="search-button">Search</button>
     </form>
-    <button type="button" class="sort-button" aria-label="Sort" popovertarget="dropdown-menu">Sort</button>
+    <button type="button" class="topbar-action-button" aria-label="Sort" popovertarget="dropdown-menu">Sort</button>
 </div>
 {% endblock %}
 
