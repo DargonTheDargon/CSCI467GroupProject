@@ -9,13 +9,15 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import CharField, Count, F, Q, Value
 from django.db.models.functions import Concat, Lower
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
+
+from quote_system.tasks import sync_customer_database
 
 from .forms import (
     AddAssociateForm,
@@ -581,6 +583,7 @@ class QuoteListView(ListView):
             return context
 
     def get(self, request, *args, **kwargs):
+        sync_customer_database.enqueue()
         if request.GET.get("format") == "csv":
             return self.export_csv(request)
         else:
