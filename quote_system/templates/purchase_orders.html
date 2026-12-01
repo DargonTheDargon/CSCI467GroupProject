@@ -5,23 +5,26 @@
 {% block html_class %}purchase-orders-page{% endblock %}
 
 {% block topbar_buttons %}
+{# Search uses the query string and sort links keep the search term #}
 <div class="topbar-actions">
-    <button type="button" id="search-toggle" aria-label="Open search">Search</button>
+    <form class="topbar-actions" method="get">
+        <input class="search-bar" type="text" name="search" value="{{ request.GET.search|default:'' }}" placeholder="Lookup by sales associate, customer, status">
+        <button type="submit" id="search-toggle" aria-label="Search quotes">Search</button>
+    </form>
     <button type="button" class="sort-button" aria-label="Sort" popovertarget="dropdown-menu">Sort</button>
 </div>
 {% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'css/purchase_orders.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/purchase_orders.css' %}?v=2">
 
+{# Sort links change the order and Reset clears the filters #}
 <div id="dropdown-menu" popover="auto" class="side-menu">
     <ul role="menu">
         <li role="menuitem"><a href="{% querystring sort="id" %}">ID Ascending</a></li>
         <li role="menuitem"><a href="{% querystring sort="-id" %}">ID Descending</a></li>
         <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Ascending</a></li>
         <li role="menuitem"><a href="{% querystring sort="-priority" %}">Priority Descending</a></li>
-        <li role="menuitem"><a href="{% querystring sort="customer" %}">Customer A-Z</a></li>
-        <li role="menuitem"><a href="{% querystring sort="-customer" %}">Customer Z-A</a></li>
         <li role="menuitem"><a href="{% url 'purchase_orders' %}">Reset</a></li>
     </ul>
 </div>

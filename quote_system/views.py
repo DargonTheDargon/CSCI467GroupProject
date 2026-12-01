@@ -265,18 +265,33 @@ def sanction_interface(request):
 
 # list sanctioned quotes
 @login_required
-def purchase_orders(request): 
+def purchase_orders(request):
+    # Use the same sort options as the Sanction Interface and default to ascending ID
     sort_order = {
         'id': 'pk',
         '-id': '-pk',
         'priority': 'priority',
-        '-priority': '-priority',
-        'customer': Lower('customer__name'),
-        '-customer': Lower('customer__name').desc(),
+        '-priority': '-priority'
     }.get(request.GET.get('sort'), 'pk')
     quotes = Quote.objects.filter(status=Quote.Status.SANCTIONED).select_related(
         'customer'
-    ).annotate(line_item_count=Count('line_items')).order_by(sort_order, 'pk')
+    )
+    search = request.GET.get('search')
+    # Match the search term against customer, associate, or status
+    if search:
+        quotes = quotes.annotate(
+            sales_associate_name=Concat(
+                'sales_associate__user__first_name',
+                Value(' '),
+                'sales_associate__user__last_name',
+                output_field=CharField()
+            )
+        ).filter(
+            Q(sales_associate_name__icontains=search)
+            | Q(customer__name__icontains=search)
+            | Q(status__icontains=search)
+        )
+    quotes = quotes.annotate(line_item_count=Count('line_items')).order_by(sort_order, 'pk')
     return render(request, 'purchase_orders.html', {'quotes': quotes})
 
 # show details and create a purchase order for the selected quote
