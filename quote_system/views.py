@@ -1,3 +1,4 @@
+import csv
 from decimal import Decimal
 
 from django.contrib import messages
@@ -7,7 +8,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import CharField, Count, F, Q, Value
 from django.db.models.functions import Concat, Lower
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -15,7 +16,15 @@ from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
-from .forms import DiscountForm, EditAssociateForm, EditCommissionForm, LineItemForm, NoteForm, AddAssociateForm, PurchaseOrderForm
+from .forms import (
+    AddAssociateForm,
+    DiscountForm,
+    EditAssociateForm,
+    EditCommissionForm,
+    LineItemForm,
+    NoteForm,
+    PurchaseOrderForm,
+)
 from .models import Customer, PurchaseOrder, Quote, SalesAssociate, User
 
 
@@ -378,8 +387,10 @@ class QuoteListView(ListView):
             elif sort == "-id":
                 queryset = queryset.order_by("-id")
 
-        search = self.request.GET.get('search')
+        search = self.request.GET.get('search','').strip()
         if search:
+            #cache last search
+            self.request.session['last_search'] = search
             queryset = queryset.annotate(
                 sales_associate_name=Concat(
                     'sales_associate__user__first_name',
@@ -403,17 +414,33 @@ class QuoteListView(ListView):
             context['sales_associates'] = SalesAssociate.objects.all()
             return context
 
-    def post(self, request, *args, **kwargs):
+    def get(self, request, *args, **kwargs):
+        if request.GET.get("format") == "csv":
+            return self.export_csv(request)
+        else:
+            return super().get(request, *args, **kwargs)
 
+    def post(self, request, *args, **kwargs):
         if 'add_quote' in request.POST:
             sales_associate_data = request.POST.get('sales-associate')
-            print(sales_associate_data)
             customer_data = request.POST.get('customer')
             quote = Quote(sales_associate_id = sales_associate_data, customer_id = customer_data)
             quote.save()
             
         return redirect('quote_view', pk=quote.pk)
-        
+
+    def export_csv(self, request):
+        filename = "quote_list.csv"
+        queryset = self.get_queryset()
+        response = HttpResponse(
+            content_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+        writer = csv.writer(response)
+        writer.writerow(["ID", "Customer", "Status", "Cost"])
+        for row in queryset:
+            writer.writerow([row.id, row.customer.name, row.status, row.total_price()])
+        return response
 
 class QuoteView(DetailView):
     template_name = 'quote_view.html'
