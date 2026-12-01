@@ -71,7 +71,8 @@
         <dt>Initial Price</dt>
         <dd>{% if quote %}${{ subtotal }}{% endif %}</dd>
 
-        <dt>Quote Discount{% if quote.discount_type == "percent" %} ({{ quote.discount_amount|floatformat:-2 }}%){% endif %}</dt>
+        {# This percentage and amount combine the Quote View and Sanction Interface discounts. #}
+        <dt>Quote Discount ({{ quote_discount_percent|floatformat:-2 }}%)</dt>
         <dd>{% if quote %}&minus;${{ quote_discount_total }}{% endif %}</dd>
 
         <dt>Price After Discount</dt>
@@ -96,6 +97,7 @@
     <!-- discount -->
     <form method="post" class="po-form" novalidate
           data-quoted-price="{{ quoted_price }}"
+          data-subtotal="{{ subtotal }}"
           data-commission-rate="{{ quote.sales_associate.commission_rate }}">
         {% csrf_token %}
 
@@ -126,13 +128,15 @@
         (function () {
             const form = document.querySelector('.po-form');
             const quoted = parseFloat(form.dataset.quotedPrice);
+            const subtotal = parseFloat(form.dataset.subtotal);
             const rate = parseFloat(form.dataset.commissionRate);
             const type = form.querySelector('[name="discount_type"]');
             const amount = form.querySelector('[name="discount_amount"]');
 
             function update() {
                 const discount = parseFloat(amount.value) || 0;
-                let final = type.value === 'percent' ? quoted - quoted * discount / 100 : quoted - discount;
+                // Match server pricing: percentage discounts use the original subtotal.
+                let final = type.value === 'percent' ? quoted - subtotal * discount / 100 : quoted - discount;
                 final = Math.max(final, 0);
                 document.getElementById('po-final-amount').textContent = '$' + final.toFixed(2);
                 document.getElementById('po-commission').textContent = '$' + (final * rate / 100).toFixed(2);

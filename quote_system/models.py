@@ -6,6 +6,11 @@ from django.db import models
 from django.db.models import DecimalField, F, Sum
 from django.utils import timezone
 
+# The quote and purchase-order discounts share this percentage limit
+MAX_DISCOUNT_PERCENT = Decimal("25")
+# Keep discount calculations precise to the nearest cent
+CENT = Decimal("0.01")
+
 
 #User class is the default Django user Class. We use this to take advantage of Django's
 #built-in user authentication system and backend functions.
@@ -68,13 +73,31 @@ class Quote(models.Model):
     priority = models.IntegerField(choices=Priority.choices, default=Priority.NORMAL)
     discount_type = models.CharField(choices=DiscountType, default=DiscountType.FLAT)
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    # Keep sanction discounts separate so they can be replaced without losing quote discounts.
+    sanction_discount_type = models.CharField(
+        max_length=16, choices=DiscountType, default=DiscountType.FLAT
+    )
+    sanction_discount_amount = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0
+    )
     final_price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
     # Helper function that can be called
     def calculate_discount(self,base_amount: Decimal) -> Decimal: 
-        if self.discount_type == self.DiscountType.PERCENT:
-            return (base_amount * (self.discount_amount/Decimal(100))).quantize(Decimal('0.01'))
-        return min(self.discount_amount,base_amount)
+        return calculate_discount_amount(
+            self.discount_type, self.discount_amount, base_amount
+        )
+
+    # Return the quote discount first and the editable sanction discount second.
+    def discount_stages(self, quote_discount=None, sanction_discount=None):
+        if quote_discount is None:
+            quote_discount = (self.discount_type, self.discount_amount)
+        if sanction_discount is None:
+            sanction_discount = (
+                self.sanction_discount_type,
+                self.sanction_discount_amount,
+            )
+        return [quote_discount, sanction_discount]
 
     # Pre-discount total price
     def subtotal_price(self):
@@ -91,15 +114,53 @@ class Quote(models.Model):
     # Total price after applying discount
     def total_price(self):
         subtotal = self.subtotal_price()
-        if subtotal != 0:
-            total_price = subtotal - self.calculate_discount(Decimal(subtotal))
-            total_price = max(total_price, 0)
-            return total_price
-        total_price = Decimal('0.00')
-        return total_price
+        combined_discount = calculate_combined_discount(
+            subtotal, self.discount_stages()
+        )
+        return max(subtotal - combined_discount, Decimal('0.00'))
+
+    def recalculate_final_price(self):
+        self.final_price = self.total_price()
+        self.save(update_fields=['final_price'])
     
     def __str__(self):
         return f"Quote #{self.pk} for {self.customer}"
+
+
+def calculate_discount_amount(discount_type, discount_amount, base_amount):
+    # Calculate percentages from the given base and cap flat discounts at that base
+    discount_amount = Decimal(str(discount_amount))
+    base_amount = Decimal(str(base_amount))
+    if discount_type == Quote.DiscountType.PERCENT:
+        return (
+            base_amount * discount_amount / Decimal(100)
+        ).quantize(CENT)
+    return min(discount_amount, base_amount)
+
+
+def calculate_combined_discount(subtotal, discount_stages):
+    subtotal = max(Decimal(str(subtotal)), Decimal("0.00"))
+    total_percent = Decimal("0.00")
+    flat_discount = Decimal("0.00")
+    # Percentages add against the original subtotal; flat discounts add as dollar amounts.
+    for discount_type, discount_amount in discount_stages:
+        discount_amount = Decimal(str(discount_amount))
+        if discount_type == Quote.DiscountType.PERCENT:
+            total_percent += discount_amount
+        else:
+            flat_discount += min(discount_amount, subtotal)
+    # Round the combined percentage once so stage-by-stage rounding cannot reject the cap.
+    percentage_discount = (
+        subtotal * total_percent / Decimal(100)
+    ).quantize(CENT)
+    return min(percentage_discount + flat_discount, subtotal)
+
+
+def maximum_discount_amount(subtotal):
+    subtotal = Decimal(str(subtotal))
+    # Round to currency precision so an exact percentage limit remains valid.
+    return (subtotal * MAX_DISCOUNT_PERCENT / Decimal(100)).quantize(CENT)
+
 
 #Inherets information from associated quote object
 class PurchaseOrder(models.Model):
