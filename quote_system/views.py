@@ -444,30 +444,34 @@ class QuoteListView(ListView):
     template_name = 'quote_list.html'
         
     def get_queryset(self):
-        queryset = Quote.objects.all()
+        queryset = Quote.objects.annotate(
+            sales_associate_name=Concat(
+                'sales_associate__user__first_name',
+                Value(' '),
+                'sales_associate__user__last_name',
+                output_field=CharField()
+            )
+        )
         sort = self.request.GET.get('sort')
         if sort:
             if sort == "status":
                 queryset = queryset.order_by("status")
             elif sort == "-status":
                 queryset = queryset.order_by("-status")
-            elif sort == "id":
-                queryset = queryset.order_by("id")
-            elif sort == "-id":
-                queryset = queryset.order_by("-id")
+            elif sort == "date_created":
+                queryset = queryset.order_by("created_date")
+            elif sort == "-date_created":
+                queryset = queryset.order_by("-created_date")
+            elif sort == "sales_associate":
+                queryset = queryset.order_by("sales_associate_name")
+            elif sort == "-sales_associate":
+                queryset = queryset.order_by("-sales_associate_name")
 
         search = self.request.GET.get('search','').strip()
         if search:
             #cache last search
             self.request.session['last_search'] = search
-            queryset = queryset.annotate(
-                sales_associate_name=Concat(
-                    'sales_associate__user__first_name',
-                    Value(' '),
-                    'sales_associate__user__last_name',
-                    output_field=CharField()
-                )
-            )
+
             try:
                 date_search = parser.parse(search)
             except BaseException:

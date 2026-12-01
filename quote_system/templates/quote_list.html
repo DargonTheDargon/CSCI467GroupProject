@@ -31,10 +31,12 @@
         {% block content %}
             <div id="dropdown-menu" popover="auto" class="side-menu">
                 <ul role="menu">
-                    <li role="menuitem"><a href="{% querystring sort="status" %}">Status Ascending</a></li>
-                    <li role="menuitem"><a href="{% querystring sort="-status" %}">Status Descending</a></li>
-                    <li role="menuitem"><a href="{% querystring sort="id" %}">ID Ascending</a></li>
-                    <li role="menuitem"><a href="{% querystring sort="-id" %}">ID Descending</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="sales_associate" %}">Sales Associate A to Z</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="-sales_associate" %}">Sales Associate Z to A</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="status" %}">Status A to Z</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="-status" %}">Status Z to A</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="date_created" %}">Date Newest</a></li>
+                    <li role="menuitem"><a href="{% querystring sort="-date_created" %}">Date Oldest</a></li>
                 </ul>
             </div>
             <ul class="quote_list">
