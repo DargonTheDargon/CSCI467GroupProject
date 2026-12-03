@@ -45,6 +45,8 @@
             {{ form.password2.label_tag }}
             {{ form.password2 }}
             <p class="error-message" id="password-error-message"></p>
+            <p class="error-message" id="password-error-message2"></p>
+            <p class="error-message" id="password-error-message3"></p>
             {{ form.password2.errors }}
 
         </div>
@@ -64,10 +66,14 @@
 <script> 
     const password1 = document.getElementById('id_password1');
     const password2 = document.getElementById('id_password2');
+    const username = document.getElementById('id_username');
     const errorMessage = document.getElementById('password-error-message');
+    const errorMessage2 = document.getElementById('password-error-message2');
+    const errorMessage3 = document.getElementById('password-error-message3');
     const addAssociateButton = document.getElementById('add-associate-btn');
 
     function checkPassword() {
+        const user = username.value.trim().toLowerCase();
         if (password2.value.length > 0) {
             if (password1.value !== password2.value) {
                 errorMessage.textContent = "Passwords do not match";
@@ -79,9 +85,32 @@
         } else {
             errorMessage.textContent = "";
         }
+
+        if (password1.value.length < 8) {
+            errorMessage2.textContent = "Password must be atleast 8 characters";
+            addAssociateButton.disabled = true;
+        } else {
+            errorMessage2.textContent = "";
+            addAssociateButton.disabled = false;
+        }
+
+        if (password1.value.length === 0) {
+            errorMessage2.textContent = "";
+            addAssociateButton.disabled = false;
+        }
+
+        if (password1.value.toLowerCase().includes(user)) {
+            errorMessage3.textContent = "Password cannot contain your username";
+            addAssociateButton.disabled = true;
+        } else {
+            errorMessage3.textContent = "";
+            addAssociateButton.disabled = false;
+        }
+
     }
 
     password1.addEventListener('input', checkPassword);
     password2.addEventListener('input', checkPassword);
+    username.addEventListner('input', checkPassword);
 </script>
 {% endblock %}
