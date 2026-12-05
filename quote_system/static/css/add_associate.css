@@ -7,6 +7,13 @@
     background-color: #ffffff;
 }
 
+/* error message */
+
+p.error-message {
+    margin: 0;
+    font-size: .85em;
+    color: #b00020;
+}
 /* form fields */
 
 .add-associate-field {

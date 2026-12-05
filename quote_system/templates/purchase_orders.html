@@ -54,8 +54,12 @@
                                 <span>Priority: <span class="priority-badge priority-{{ quote.get_priority_display|lower }}">{{ quote.get_priority_display }}</span></span>
                             </div>
                             {# Opens the quote in a new tab and starts the print preview #}
-                            <a class="po-list-create-button" href="{% url 'print_quote' quote.pk %}?autoprint=1" target="_blank" rel="noopener">Print Quote</a>
-                        </div>
+                            {% if user.role == "admin" %} 
+                                <a class="po-list-create-button" href="{% url 'print_quote' quote.pk %}?autoprint=1" target="_blank" rel="noopener">Print Quote</a>
+                            {% elif user.role == "sales_associate" %}
+                                <a class="po-list-create-button" href="{% url 'print_quote' quote.pk %}" target="_blank" rel="noopener">View Quote</a>
+                            {% endif %}
+                            </div>
                         {% empty %}
                         <p class="po-list-no-quotes">No ordered quotes found.</p>
                         {% endfor %}

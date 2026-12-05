@@ -5,9 +5,17 @@
 {% block html_class %}print-quote-page{% endblock %}
 
 {% block topbar_buttons %}
-<div class="topbar-actions print-quote-actions">
-    <button type="button" id="print-quote-button" class="topbar-action-button">Print</button>
-</div>
+<header class="topbar" id="buttons">
+    {% if user.role == "admin" or user.role == "hq_employee" %}
+    <div class="topbar-actions print-quote-actions">
+        <button type="button" id="print-quote-button" class="topbar-action-button">Print</button>
+    </div>
+    {% else %}
+    <div class="topbar-actions">
+        <a class="exit" href="{% url 'purchase_orders' %}">✖</a>
+    </div>
+    {% endif %}
+</header>
 {% endblock %}
 
 {% block content %}
@@ -92,6 +100,7 @@
     </dl>
 </div>
 
+{% if user.role == "admin" or user.role == "hq_employee"  %} 
 <script>
     (function () {
         document.getElementById('print-quote-button').addEventListener('click', function () {
@@ -103,4 +112,13 @@
         }
     })();
 </script>
+{% elif user.role == "sales_associate" %}
+<style>
+  @media print {
+    body * {
+      display: none;
+    }
+  }
+</style>
+{% endif %}
 {% endblock %}
