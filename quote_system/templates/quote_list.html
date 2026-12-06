@@ -10,6 +10,7 @@
         {% endblock%}
         <title>{% block title %}Quote List{% endblock %}</title>
     </head>
+    {# Custom topbar items #}
     {% block topbar_buttons %}
         <div class="topbar-actions">
             <form class="topbar-actions" method="GET">
@@ -29,8 +30,10 @@
     
     <body>
         {% block content %}
+            {# Sort menu #}
             <div id="dropdown-menu" popover="auto" class="side-menu">
                 <ul role="menu">
+                    {# Append a sort option to the end of the URL as part of the GET request #}
                     <li role="menuitem"><a href="{% querystring sort="sales_associate" %}">Sales Associate A to Z</a></li>
                     <li role="menuitem"><a href="{% querystring sort="-sales_associate" %}">Sales Associate Z to A</a></li>
                     <li role="menuitem"><a href="{% querystring sort="status" %}">Status A to Z</a></li>
@@ -41,6 +44,8 @@
                     <li role="menuitem"><a href="{% querystring sort="priority" %}">Priority Low to High</a></li>
                 </ul>
             </div>
+
+            {# Quote List #}
             <ul class="quote_list">
                 {% for quote in quote_list %}
                     <li class="quote-item">
@@ -65,8 +70,12 @@
                     </li>
                 {% endfor %}
             </ul>
+
+            {# Create Quote Button #}
             <button class="create-quote" popovertarget="add-quote">+</button>
+            {# Create Quote Pop-Over menu#}
             <div class="create-quote" id="add-quote" popover="auto">
+                {# Create Quote Form#}
                 <form method="POST">
                     {% csrf_token %}
                     <label for="select-customer">Select customer</label>

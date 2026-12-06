@@ -25,7 +25,7 @@ class User(AbstractUser):
         max_length=32, choices=Role.choices, default=Role.SALES_ASSOCIATE
     )
 
-
+#Defines the Sales Associate table, inherets info such as name from User table
 class SalesAssociate(models.Model):  # Sales Associate Class
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True)
     accumulated_commission = models.DecimalField(  # Accumulated Commission as a decimal with 2 places and 10 max digits
@@ -40,7 +40,7 @@ class SalesAssociate(models.Model):  # Sales Associate Class
             self.user
         )  # When you call an sqlite3 command on an object, this is what it shows as
 
-
+# Defines the Customer Table
 class Customer(models.Model):
     name = models.CharField(max_length=200)
     city = models.CharField(max_length=200)
@@ -50,7 +50,7 @@ class Customer(models.Model):
     def __str__(self):
         return self.name
 
-
+#Defines the Quote table
 class Quote(models.Model):
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
@@ -167,6 +167,7 @@ def maximum_discount_amount(subtotal):
 
 
 # Inherets information from associated quote object
+# Defines the Purchase Order table
 class PurchaseOrder(models.Model):
     quote = models.OneToOneField(Quote, on_delete=models.CASCADE, primary_key=True)
     discount_type = models.CharField(
@@ -181,7 +182,7 @@ class PurchaseOrder(models.Model):
     def __str__(self):
         return f"PO #{self.pk}"
 
-
+#Defines the Line Item table
 class LineItem(models.Model):
     quote = models.ForeignKey(
         Quote, on_delete=models.CASCADE, related_name="line_items"
@@ -199,7 +200,7 @@ class LineItem(models.Model):
     def __str__(self):
         return self.description
 
-
+# Defines the Note table
 class Note(models.Model):
     quote = models.ForeignKey(Quote, on_delete=models.CASCADE, related_name="notes")
     text = models.TextField(max_length=200)

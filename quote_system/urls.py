@@ -4,6 +4,7 @@ from django.views.generic import RedirectView
 
 from . import views
 
+#Define the specific url to each page, name="example" is a shorthand name for redirect purposes
 urlpatterns = [
     path(
         "",

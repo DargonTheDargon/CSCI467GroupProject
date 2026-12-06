@@ -3,6 +3,7 @@
 
 <html>
     <head>
+        {# This stylesheet will insert into base.html.Base.html encapsulates all of the other page's contents so each page needs to insert its own stylesheet into base.html#}
         {% block quotecss %}
         <link rel="stylesheet" href="{% static 'css/quote_view.css' %}">
         {% endblock%}
@@ -22,6 +23,7 @@
     {% block content %}
     <body>
         <div class="frame">
+            {# Contact information #}
             <div class="contact_info">
                 <h3> Quote #{{quote.id}} for {{quote.customer}}</h3>
                 <p class="label">Customer Address</p>
@@ -33,6 +35,8 @@
                 <p class="label">Priority: </p>
                 <p style="margin-block-start: 0.1em;"> {{quote.get_priority_display}} </p>
             </div>
+
+            {# Line Item List #}
             <div class="line-item-list">
                 <ul>
                     {% for line_item in quote.line_items.all %}
@@ -67,7 +71,10 @@
                     </li>
                     {% endfor %}
                 </ul>
+                {# Add line item button #}
                 <button type="button" id="add-line-item" class="add-button" aria-label="Add Line Item" popovertarget="dropdown-menu">Add Line Item </button>
+
+                {# Add Line item form #}
                 <div id="dropdown-menu" popover="auto" class="menu">
                     <form method="POST">
                     {% csrf_token %}
@@ -76,6 +83,8 @@
                     </form>
                 </div>
             </div>
+
+            {# Notes Section #}
             {% if not from_sanction_interface %}
                 <div class="notes">
                  <p>Notes</p>
@@ -95,6 +104,8 @@
                         </form>
                     </div>
                 </div>
+
+                {# Priority Form #}
                 <div class="priority">
                         <form method="POST">
                             {% csrf_token %}
@@ -102,6 +113,8 @@
                             <button type="submit" name="add_priority">Update Priority</button>
                         </form>
                     </div>
+
+                {# Discount Form #}
                 <div class="discount">
                     <form method="POST">
                         {% csrf_token %}
@@ -110,15 +123,19 @@
                     </form>
                 </div>
             {% endif %}
+
+            {# Pricing Section #}
             <div class="totals">
                 <p class="amount">Subtotal:    ${{quote.subtotal_price}}</p>
                 {% if quote.discount_type == 'percent'%}
-                <p class="amount">Discount: %{{quote.discount_amount}}</p>
+                <p class="amount">Discount: {{quote.discount_amount}}%</p>
                 {% elif quote.discount_type == 'flat' %}
                 <p class="amount">Discount: ${{quote.discount_amount}}</p>
                 {% endif %}
                 <p class="amount">Total Price: ${{quote.total_price}}</p>
             </div>
+
+            {# Finalize Button #}
             <div class="finalize">
                 <form method="post">
                     {% csrf_token %}
