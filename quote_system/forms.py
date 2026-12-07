@@ -15,19 +15,20 @@ from .models import (
 )
 
 
+# Make a form for line items that match the input fields to the fields in the database, where they are saved as the correct data type
 class LineItemForm(forms.ModelForm):
     class Meta:
         model = LineItem
         fields = ["description", "quantity", "price"]
 
-
+# Form for adding Notes, the "text" field is saved in a "TextField" for the database
 class NoteForm(forms.ModelForm):
     class Meta:
         model = Note
         fields = ["text"]
         error_messages = {"text": {"required": "Please Fill Out This Field."}}
 
-
+# Form for adding a discount, checks for valid input and recalculates price
 class DiscountForm(forms.ModelForm):
     class Meta:
         model = Quote
@@ -85,7 +86,7 @@ class PriorityForm(forms.ModelForm):
         fields = ["priority"]
         widgets = {"priority": forms.RadioSelect()}
 
-
+# Form for adding a discount to a sanctioned quote, checks for valid input and recalculates total price
 class SanctionDiscountForm(forms.Form):
     discount_type = forms.ChoiceField(
         choices=Quote.DiscountType.choices,

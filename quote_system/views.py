@@ -605,10 +605,11 @@ def delete_associate(
     return redirect("associates")
 
 
-# Class-based view for interface 1.
+# Class-based view for displaying the quote list
 class QuoteListView(LoginRequiredMixin, ListView):
     template_name = "quote_list.html"
 
+    #Redefine get_queryset from default (which just gets all records) to control what specifically we want to see
     def get_queryset(self):
         queryset = Quote.objects.annotate(
             sales_associate_name=Concat(  # Concatenate the first and last name of the sales associate into one string
@@ -632,6 +633,9 @@ class QuoteListView(LoginRequiredMixin, ListView):
     def sort_queryset(self, queryset):
         # Extract sort case from get request and use order_by function for ascending/descending functionality
         sort = self.request.GET.get("sort")
+
+        #Django default order_by() function uses a '-' to indicate sorting in descending order queryset
+        #Listen to the GET request to see if the sort value leads with a dash or not, and then sort the queryset
         if sort:
             if sort == "status":
                 queryset = queryset.order_by("status")
@@ -689,13 +693,16 @@ class QuoteListView(LoginRequiredMixin, ListView):
         context["priority_choices"] = Quote.Priority.choices
         return context
 
-    def get(self, request, *args, **kwargs):
-        sync_customer_database.enqueue()
-        if request.GET.get("format") == "csv":
+    #Redefine get function to add extra functions on a GET request (syncing database and listening for export request)
+    def get(self, request, *args, **kwargs): 
+        sync_customer_database.enqueue() #queue a task to sync the legacy customer database to local database
+
+        if request.GET.get("format") == "csv": #Check for format value to show up in the GET request and call the export_csv function
             return self.export_csv(request)
         else:
-            return super().get(request, *args, **kwargs)
+            return super().get(request, *args, **kwargs) #If no request is made to format the quote list to a CSV, then just return the page as normal
 
+    #Redefine post function to listen for more post request events
     def post(self, request, *args, **kwargs):
         if "add_quote" in request.POST:
             sales_associate_data = request.POST.get("sales-associate")
@@ -719,10 +726,11 @@ class QuoteListView(LoginRequiredMixin, ListView):
 
         return redirect("quote_list")
 
+    #Export queryset to CSV
     def export_csv(self, request):
         filename = "quote_export_list.csv"
-        queryset = self.get_queryset()
-        response = HttpResponse(
+        queryset = self.get_queryset() #Use the current queryset as the list of quotes to export
+        response = HttpResponse( #Tell the browser to start a download for a csv file
             content_type="text/csv",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
@@ -741,7 +749,7 @@ class QuoteListView(LoginRequiredMixin, ListView):
             )
         return response
 
-
+#Class based view for displaying an individual quote
 class QuoteView(DetailView):
     template_name = "quote_view.html"
 
@@ -749,6 +757,7 @@ class QuoteView(DetailView):
         quote_id = self.kwargs.get("pk")
         return Quote.objects.filter(pk=quote_id)
 
+    # Load the forms from forms.py into the session
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.setdefault("line_item_form", LineItemForm())
@@ -761,15 +770,20 @@ class QuoteView(DetailView):
         )
         return context
 
+    #Redefine post method to listen to extra POST events by the template
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
         quote = self.object
+
+        #Create form objects that listen to the post request and fill in each form's data, if it matches
         line_item_form = LineItemForm(request.POST)
         note_form = NoteForm(request.POST)
         discount_form = DiscountForm(request.POST, instance=quote)
         priority_form = PriorityForm(request.POST, instance=quote)
-        line_item_id = request.POST.get("delete_line_item")
 
+        line_item_id = request.POST.get("delete_line_item") #Named line_item_id because the template returns the line item id in the POST value
+
+        #Delete a line item
         if line_item_id:
             with transaction.atomic():
                 quote = Quote.objects.select_for_update().get(pk=quote.pk)
@@ -785,6 +799,7 @@ class QuoteView(DetailView):
                 quote.recalculate_final_price()
             return redirect("quote_view", pk=quote.pk)
 
+        #Listen for a post request to add a line item
         if "add_line_item" in request.POST:
             if line_item_form.is_valid():
                 with transaction.atomic():
@@ -796,21 +811,23 @@ class QuoteView(DetailView):
                         return HttpResponseBadRequest(
                             "Line items cannot be changed after a purchase order has been created."
                         )
-                    line_item = line_item_form.save(commit=False)
-                    line_item.quote = quote
-                    line_item.save()
+                    line_item = line_item_form.save(commit=False) #Create line item before adding it to database
+                    line_item.quote = quote #attach line item to the quote
+                    line_item.save() #add Line item to the database
                     quote.recalculate_final_price()
                 return redirect("quote_view", pk=quote.pk)
-            return self.render_to_response(self.get_context_data(line_item=line_item))
+            return self.render_to_response(self.get_context_data(line_item_form=line_item_form))
 
+        #Check if a post request is sending back information to add a note
         elif "add_note" in request.POST:
             if note_form.is_valid():
-                note = note_form.save(commit=False)
-                note.quote = quote
-                note.save()
+                note = note_form.save(commit=False) #Create note before saving it to the database
+                note.quote = quote #Attach note to the given quote
+                note.save() #Save note to database
                 return redirect("quote_view", pk=quote.pk)
             return self.render_to_response(self.get_context_data(note_form=note_form))
 
+        #Check if a post request is sending back information to add a discount
         elif "add_discount" in request.POST:
             if discount_form.is_valid():
                 discount_form.save()
@@ -820,6 +837,7 @@ class QuoteView(DetailView):
                 self.get_context_data(discount_form=discount_form)
             )
 
+        #Set the priority of a quote
         elif "add_priority" in request.POST:
             if priority_form.is_valid():
                 priority_form.save()
@@ -828,13 +846,15 @@ class QuoteView(DetailView):
                 self.get_context_data(priority_form=priority_form)
             )
 
+        #Finalize the quote
         elif "finalize" in request.POST:
             if quote.status == "draft":
                 quote.status = "finalized"
-                quote.final_price = quote.total_price()
+                quote.final_price = quote.total_price() #Calculate the final price of a quote after discount and fill the final_price column in the quote table
                 quote.save()
                 return redirect("quote_view", pk=quote.pk)
 
+        #Revert a quote back to a draft
         elif "unfinalize" in request.POST:
             if quote.status == "finalized":
                 quote.status = "draft"
